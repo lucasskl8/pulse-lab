@@ -49,6 +49,10 @@ struct SmartAlarmView: View {
                        subtitle: "Your strap wake-alarm and the evening wind-down reminder, in one place.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 windowHero
+                #if os(iOS)
+                // Pulse Lab: a ringing AlarmKit phone alarm, ahead of the strap's silent buzz.
+                PhoneAlarmCard()
+                #endif
                 strapAlarmCard
                 strapRejectedCard   // #34: only shows when the strap keeps refusing the alarm
                 honestyCard
