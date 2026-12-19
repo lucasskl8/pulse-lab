@@ -86,7 +86,11 @@ struct CoachView: View {
                     tokenEstimateBar(tokens)
                 }
                 privacyFootnote
+                // Pulse Lab: hand the same data summary to any AI chat app, no key needed.
+                ExportToAICard()
             } else {
+                // Pulse Lab: without a key, exporting to an AI chat app comes first; provider setup stays below.
+                ExportToAICard()
                 setupCard
             }
         }
