@@ -436,6 +436,70 @@
       "identity_sha256": "6aa52285ae46cf0ae75a690feee01765f9401825b6c9845c146163fdf5b2bb3e",
       "platform": "swift",
       "rationale": "A LOCAL binding inside the private v16 ECG decoder (#2847), not a static constant. The ledger's Swift rule treats any four-space `let` in a file-scope function as a candidate `static let`, which is how it finds file-scope constants without parsing, so a local in a top-level `private func` lands in the inventory. The Kotlin twin's equivalent is a local `val` in its own decodeWhoop5HistoricalV16, which the Kotlin rule never inventories because it matches `const val` only, and a Set-valued or object-valued local cannot be `const` in Kotlin at all. There is nothing to pair and nothing to change in either decoder."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/SkiDayClassifier.swift::classify/6#1",
+      "identity_sha256": "7d8d6e41717a2d89d37ecc65999aee4d00b5c6627c03d96a13b9ff0a17d82667",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/SkiDayClassifier.swift::summarize/1#1",
+      "identity_sha256": "f867bb13ee87d7039440c0ac87acc0686e8681494c544ea956ebb07b64a7a6a8",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/SkiDayClassifier.swift::weighted/1#1",
+      "identity_sha256": "d23297efe63a7b18293dbe8381ad8bd7a07d96bd1749b70a64c47560a7a4a846",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/SkiDayClassifier.swift::stepsBetween/3#1",
+      "identity_sha256": "7b31a73fd39b44964ce0fc21d2988601adae5032fc77abfa9f4255b1d857b45d",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/SkiDayClassifier.swift::climb/3#1",
+      "identity_sha256": "09c8a8bd4bdbdb185dcae115e840bdf333be44429a7efa21fd3f9e17d67880ce",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/SkiDayClassifier.swift::maxHeldSpeed/4#1",
+      "identity_sha256": "d13d9919685966f34cf9b07d8fa719d2064113a9a7b75dcdcb68367a1f5b9e69",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-file",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/SkiDayClassifier.swift",
+      "identity_sha256": "08ff9301bfe4719c072930d57fecad5a815be50668dfc25e4c571293a9522770",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-property",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/SkiDayClassifier.swift::durationSec@property#1",
+      "identity_sha256": "69070eca5805008ec4f5eb136207f431380efeb982f2dd36292d71a44ec05f8a",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
     }
   ]
 }
