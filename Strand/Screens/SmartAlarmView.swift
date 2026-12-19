@@ -49,6 +49,10 @@ struct SmartAlarmView: View {
                        subtitle: "Your strap wake-alarm and the evening wind-down reminder, in one place.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 windowHero
+                #if os(iOS)
+                // Pulse Lab: a ringing AlarmKit phone alarm, ahead of the strap's silent buzz.
+                PhoneAlarmCard()
+                #endif
                 strapAlarmCard
                 strapRejectedCard   // #34: only shows when the strap keeps refusing the alarm
                 honestyCard
@@ -278,12 +282,8 @@ struct SmartAlarmView: View {
                     // was truth-synced once a real 4.0 wake was confirmed (PR #535: official-app wire
                     // capture + on-device buzz by the capture author); 5/MG remains experimental, so this
                     // gated branch keeps its backup-alarm wording.
-                    if model.whoop5Detected && !PuffinExperiment.isEnabled {
-                        Text("WHOOP 5/MG strap alarms require Protocol probes (Test Centre → 5/MG protocol diagnostics). Your wake time is saved, but the strap is not armed yet. Keep a backup alarm.")
-                            .font(StrandFont.footnote)
-                            .foregroundStyle(StrandPalette.statusWarning)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    } else if model.whoop5Detected {
+                    // Pulse Lab: a 5/MG is armed without the Protocol probes opt-in (see armStrapAlarm).
+                    if model.whoop5Detected {
                         // 5/MG with Protocol probes ON: the rev-4 command arms the strap. One wake was
                         // captured on an MG (#864) and one reported on a 5.0 without a log (#2464);
                         // neither repeated, so the copy simplifies both to "reported" and promises none.
@@ -500,7 +500,8 @@ struct SmartAlarmView: View {
     /// A strap that is merely disconnected is NOT excluded here: `armStrapAlarm` queues and arms on
     /// reconnect, so the alarm is real and the countdown to it is true.
     private var strapAlarmWillArm: Bool {
-        !(model.whoop5Detected && !PuffinExperiment.isEnabled)
+        // Pulse Lab: every strap family arms now, 5/MG included.
+        true
     }
 
     /// The one moment every alarm readout on this screen is derived from, or nil when nothing will fire.

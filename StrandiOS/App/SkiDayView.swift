@@ -2,13 +2,15 @@ import SwiftUI
 import StrandDesign
 import StrandAnalytics
 import WhoopProtocol
+import MapKit
 
 // MARK: - Ski day (Pulse Lab)
 //
 // Replays one ski day from the strap's own 1 Hz streams: motion (dynamic acceleration), heart rate and
 // the step counter. `SkiDayClassifier` (Packages/StrandAnalytics) cuts the day into runs, lifts, stops
 // and breaks; this screen only reads the streams, runs the classifier off the main actor and draws the
-// result. Strap only: no GPS stream is stored, so speed and vertical are not shown.
+// result. With a phone GPS track recorded by `SkiTrackRecorder` it also draws the route on a map, coloured
+// by segment, and reports max speed and vertical; without one it stays strap-only.
 
 /// Local-time window a ski day is analysed over. Lifts run roughly 08:30–17:00, so 08:00–18:00 keeps
 /// the morning walk to the lift and the last run while leaving sleep and the evening out.
@@ -22,6 +24,8 @@ struct SkiDayView: View {
     @State private var segments: [SkiSegment] = []
     @State private var summary: SkiDaySummary?
     @State private var hasMotion = false
+    @State private var track: [SkiTrackFix] = []
+    @ObservedObject private var recorder = SkiTrackRecorder.shared
     @State private var loading = false
 
     var body: some View {
@@ -32,6 +36,8 @@ struct SkiDayView: View {
                     .foregroundStyle(StrandPalette.textPrimary)
                     .tint(StrandPalette.accent)
             }
+
+            recordCard
 
             if loading {
                 NoopCard {
@@ -45,6 +51,14 @@ struct SkiDayView: View {
                 }
             } else if let summary, hasMotion, summary.runs > 0 {
                 tiles(summary)
+                if track.count >= 2 {
+                    SectionHeader("Map")
+                    NoopCard(padding: 0) {
+                        SkiRouteMap(track: track, segments: segments)
+                            .frame(height: 280)
+                            .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+                    }
+                }
                 SectionHeader("Timeline")
                 NoopCard { SkiTimelineStrip(segments: segments) }
                 SectionHeader("Segments")
@@ -55,9 +69,11 @@ struct SkiDayView: View {
                         }
                     }
                 }
-                Text("Strap only: speed and vertical need GPS, which is not recorded yet.")
-                    .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.textTertiary)
+                if track.count < 2 {
+                    Text("No GPS track for this day. Tap Record ski day next time to get the map, speed and vertical.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
             } else {
                 NoopCard {
                     Text("No ski runs found on this day. Pick a day you skied with the strap on.")
@@ -81,6 +97,44 @@ struct SkiDayView: View {
             StatTile(label: "Run heart rate", value: s.avgRunBpm.map { "\($0) bpm" } ?? "–")
             StatTile(label: "Max heart rate", value: s.maxBpm.map { "\($0) bpm" } ?? "–",
                      accent: StrandPalette.zone5)
+            if let v = s.maxSpeedMps {
+                StatTile(label: "Max speed", value: "\(Int((v * 3.6).rounded())) km/h", accent: StrandPalette.metricAmber)
+            }
+            if let d = s.verticalDownMeters {
+                StatTile(label: "Vertical down", value: "\(Int(d.rounded())) m")
+            }
+        }
+    }
+
+    /// Start or stop the phone GPS for today's ski day. Recording keeps going with the screen off.
+    private var recordCard: some View {
+        NoopCard {
+            VStack(alignment: .leading, spacing: 8) {
+                Button {
+                    if recorder.isRecording { recorder.stop(); Task { await load() } } else { recorder.start() }
+                } label: {
+                    Label(recorder.isRecording ? String(localized: "Stop recording") : String(localized: "Record ski day"),
+                          systemImage: recorder.isRecording ? "stop.circle.fill" : "location.circle.fill")
+                        .font(StrandFont.headline)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(recorder.isRecording ? StrandPalette.statusCritical : StrandPalette.accent)
+                if recorder.isRecording {
+                    Text("Recording GPS: \(recorder.fixCount) points. You can lock your phone.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                } else {
+                    Text("Uses the phone's GPS for the map, max speed and vertical. It costs battery, so stop it when you're done.")
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textTertiary)
+                }
+                if let err = recorder.lastError {
+                    Text(verbatim: err)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.statusWarning)
+                }
+            }
         }
     }
 
@@ -99,18 +153,22 @@ struct SkiDayView: View {
         if let store = await repo.storeHandle() {
             steps = (try? await store.stepSamples(deviceId: repo.deviceId, from: a, to: b, limit: 100_000)) ?? []
         }
+        let fixes = SkiTrackRecorder.load(day: SkiTrackRecorder.dayKey(dayStart))
+            .filter { $0.ts >= a && $0.ts < b }
         guard !Task.isCancelled else { return }
 
+        let gps = fixes.map { SkiGPSSample(ts: $0.ts, altitudeM: $0.altM, speedMps: $0.speedMps) }
         let motion = gravity.map { SkiMotionSample(ts: $0.ts, dynAccelG: $0.dynAccel) }
         let heart = hr.map { SkiHRSample(ts: $0.ts, bpm: $0.bpm) }
         let counter = steps.map { SkiStepSample(ts: $0.ts, counter: $0.counter) }
         let result = await Task.detached(priority: .userInitiated) { () -> ([SkiSegment], SkiDaySummary) in
             let classifier = SkiDayClassifier()
-            let segs = classifier.classify(start: a, end: b, motion: motion, heartRate: heart, steps: counter)
+            let segs = classifier.classify(start: a, end: b, motion: motion, heartRate: heart, steps: counter, gps: gps)
             return (segs, classifier.summarize(segs))
         }.value
         guard !Task.isCancelled else { return }
         hasMotion = motion.contains { $0.dynAccelG != nil }
+        track = fixes
         segments = result.0
         summary = result.1
     }
@@ -216,5 +274,41 @@ private struct SkiSegmentRow: View {
         let a = Date(timeIntervalSince1970: TimeInterval(segment.startSec))
         let b = Date(timeIntervalSince1970: TimeInterval(segment.endSec))
         return "\(a.formatted(date: .omitted, time: .shortened)) – \(b.formatted(date: .omitted, time: .shortened))"
+    }
+}
+
+/// The ski day's GPS track on a map, one polyline per segment, coloured like the timeline.
+private struct SkiRouteMap: View {
+    let track: [SkiTrackFix]
+    let segments: [SkiSegment]
+
+    var body: some View {
+        let parts = pieces
+        Map {
+            ForEach(parts.indices, id: \.self) { i in
+                MapPolyline(coordinates: parts[i].coords)
+                    .stroke(skiStateColor(parts[i].state), lineWidth: 4)
+            }
+        }
+        .mapStyle(.standard(elevation: .realistic))
+    }
+
+    /// Consecutive fixes grouped by the segment they fall in; fixes outside every segment are dropped.
+    private var pieces: [(state: SkiState, coords: [CLLocationCoordinate2D])] {
+        var out: [(state: SkiState, coords: [CLLocationCoordinate2D])] = []
+        var k = 0
+        for seg in segments {
+            var coords: [CLLocationCoordinate2D] = []
+            while k < track.count && track[k].ts < seg.startSec { k += 1 }
+            var j = k
+            while j < track.count && track[j].ts < seg.endSec {
+                coords.append(CLLocationCoordinate2D(latitude: track[j].lat, longitude: track[j].lon))
+                j += 1
+            }
+            if let last = out.last?.coords.last { coords.insert(last, at: 0) }
+            if coords.count >= 2 { out.append((seg.state, coords)) }
+            k = j
+        }
+        return out
     }
 }
