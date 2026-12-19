@@ -5461,9 +5461,9 @@ public final class BLEManager: NSObject, ObservableObject {
     /// Arm the strap's firmware alarm for `date` (UTC).
     ///
     /// WHOOP 4.0 sequence: SET_CLOCK first to ensure the strap RTC is UTC-correct, then the
-    /// rev-1 SET_ALARM_TIME. WHOOP 5/MG sends the REVISION_4 body alone — the strap maintains
-    /// its RTC (set during the connect handshake / history sync) and the official app's alarm
-    /// path doesn't re-set it (wire observation; mirrors Android WhoopBleClient.armStrapAlarm).
+    /// rev-1 SET_ALARM_TIME. WHOOP 5/MG (Pulse Lab): SET_CLOCK, then the REVISION_4 body, with no
+    /// Protocol probes opt-in. The official app's alarm path doesn't re-set the clock (wire observation),
+    /// but OpenStrap Edge does and its 5.0 alarm was reported firing, so the cheap re-set stays.
     /// The WHOOP 4.0 strap buzzes at `date` even if the app is backgrounded or force-quit
     /// (event STRAP_DRIVEN_ALARM_EXECUTED=57). The 5/MG path intends the same behavior but remains
     /// experimental. This is the only strap-alarm path; NOOP has no light-sleep early-wake layer.
@@ -5485,12 +5485,14 @@ public final class BLEManager: NSObject, ObservableObject {
             // the user has opted into Protocol probes — matching the Android
             // client, which refuses to arm it otherwise. Without this a normal 5/MG user is silently
             // armed onto an alarm that may never fire.
-            guard PuffinExperiment.isEnabled else {
-                log("Alarm: 5/MG firmware alarm needs Protocol probes (Test Centre) — not armed")
-                return
-            }
+            // Pulse Lab: armed without the Protocol probes opt-in, and preceded by SET_CLOCK so the
+            // strap's RTC matches wall time when it stores the wake instant. OpenStrap Edge arms a 5/MG
+            // this way (SET_CLOCK, then the slot-1 rich SET_ALARM_TIME body) and its strap alarm was
+            // reported buzzing on a 5.0 where this app's gated path never did (protocol facts only,
+            // learned from OpenStrap Edge; no code from it is used).
             // 5/MG SET_ALARM_TIME is REVISION_4: [04][id][u32 sec][u16 subsec][12-byte 47/152
-            // pattern, overallLoop 7, 30 s]. No SET_CLOCK preamble (see doc comment above).
+            // pattern, overallLoop 7, 30 s]; pad4 adds the trailing 0x00 the strap reads as crescendo off.
+            sendSetClockBothForms()
             let wakeMs = Int64((date.timeIntervalSince1970 * 1000).rounded())
             send(.setAlarmTime, payload: AlarmPayload.setAlarmRev4(wakeEpochMs: wakeMs))
             recordAlarmArm(sentEpoch: Int(wakeMs / 1000))
