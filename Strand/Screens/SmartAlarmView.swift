@@ -52,6 +52,7 @@ struct SmartAlarmView: View {
                 #if os(iOS)
                 // Pulse Lab: a ringing AlarmKit phone alarm, ahead of the strap's silent buzz.
                 PhoneAlarmCard()
+                SmartWakeWindowCard()
                 #endif
                 strapAlarmCard
                 strapRejectedCard   // #34: only shows when the strap keeps refusing the alarm
