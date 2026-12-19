@@ -13,11 +13,11 @@ struct IntervalTimerView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var live: LiveState
 
-    // MARK: Config (persisted only in-view)
+    // MARK: Config (remembered across launches, so the last plan is ready next time)
 
-    @State private var workSeconds: Int = 30
-    @State private var restSeconds: Int = 15
-    @State private var rounds: Int = 8
+    @AppStorage("pulselab.interval.workSeconds") private var workSeconds: Int = 30
+    @AppStorage("pulselab.interval.restSeconds") private var restSeconds: Int = 15
+    @AppStorage("pulselab.interval.rounds") private var rounds: Int = 8
 
     // MARK: Run state
 
@@ -112,7 +112,8 @@ struct IntervalTimerView: View {
             if currentRound > rounds { currentRound = rounds }
             if !running { resetToStart() }
         }
-        .onAppear { if remaining == 0 { resetToStart() } }
+        // The plan is remembered across launches, so line the stage up with it whenever idle.
+        .onAppear { if !running && elapsed == 0 { resetToStart() } }
         // Keep the screen awake while a session runs (no-op on macOS). One onChange covers
         // every running→false transition — manual pause, auto-finish, and reset — and the
         // onDisappear is a safety net so navigating away mid-run never leaves the idle timer
@@ -337,6 +338,8 @@ struct IntervalTimerView: View {
         StrandCard {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Configure").strandOverline()
+                quickPlans
+                Divider().overlay(StrandPalette.hairline)
                 configStepper(title: String(localized: "Work"), unit: String(localized: "sec"), value: $workSeconds,
                               range: 5...600, step: 5, tint: StrandPalette.effortColor)
                 Divider().overlay(StrandPalette.hairline)
@@ -348,6 +351,45 @@ struct IntervalTimerView: View {
             }
             .disabled(running)
             .opacity(running ? StrandPalette.disabledOpacity : 1)
+        }
+    }
+
+    /// One-tap presets that fill Work / Rest / Rounds. The steppers stay the source of truth, so a
+    /// preset can still be fine-tuned afterwards, and the last values are remembered either way.
+    private var quickPlans: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(IntervalQuickPlan.all) { plan in
+                    let selected = plan.work == workSeconds && plan.rest == restSeconds && plan.rounds == rounds
+                    Button {
+                        workSeconds = plan.work
+                        restSeconds = plan.rest
+                        rounds = plan.rounds
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(plan.name)
+                                .font(StrandFont.headline)
+                                .foregroundStyle(selected ? StrandPalette.accent : StrandPalette.textPrimary)
+                            Text(verbatim: plan.detail)
+                                .font(StrandFont.captionNumber)
+                                .foregroundStyle(StrandPalette.textTertiary)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(StrandPalette.surfaceInset)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(selected ? StrandPalette.accent : StrandPalette.hairline, lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(plan.name))
+                    .accessibilityValue(Text(verbatim: plan.detail))
+                }
+            }
         }
     }
 
@@ -507,3 +549,30 @@ struct IntervalTimerView: View {
         .preferredColorScheme(.dark)
 }
 #endif
+
+/// A named interval preset for the timer's quick-plan row (Pulse Lab).
+struct IntervalQuickPlan: Identifiable, Equatable {
+    let name: LocalizedStringKey
+    let work: Int
+    let rest: Int
+    let rounds: Int
+
+    var id: String { "\(work)-\(rest)-\(rounds)" }
+
+    /// "20s / 10s × 8", or minutes when the blocks are whole minutes.
+    var detail: String {
+        func fmt(_ s: Int) -> String { s >= 60 && s % 60 == 0 ? "\(s / 60)m" : "\(s)s" }
+        return "\(fmt(work)) / \(fmt(rest)) × \(rounds)"
+    }
+
+    static func == (a: IntervalQuickPlan, b: IntervalQuickPlan) -> Bool { a.id == b.id }
+
+    /// Common HIIT formats. All values sit inside the steppers' ranges (5–600 s, 1–30 rounds).
+    static let all: [IntervalQuickPlan] = [
+        IntervalQuickPlan(name: "Tabata", work: 20, rest: 10, rounds: 8),
+        IntervalQuickPlan(name: "30 on, 30 off", work: 30, rest: 30, rounds: 10),
+        IntervalQuickPlan(name: "40 on, 20 off", work: 40, rest: 20, rounds: 8),
+        IntervalQuickPlan(name: "Sprints", work: 15, rest: 45, rounds: 10),
+        IntervalQuickPlan(name: "4x4 Norwegian", work: 240, rest: 180, rounds: 4),
+    ]
+}
