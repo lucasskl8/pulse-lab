@@ -63,6 +63,7 @@ struct WorkoutDetailView: View {
 
     /// Drives the GPX/FIT export chooser for the recorded route.
     @State private var showRouteExport = false
+    @State private var showStravaSend = false
 
     /// Steps over the session window for an on-foot sport (#398): the count plus whether it came from the
     /// strap's own counter (MG/5.0) or the phone pedometer (fallback for WHOOP 4.0 / not-yet-synced / CSV
@@ -92,6 +93,7 @@ struct WorkoutDetailView: View {
             if let strain = row.strain {
                 effortCard(strain: strain)
             }
+            stravaCard
         }
         .toolbar {
             // A Done affordance for the sheet on both platforms (iOS gets the grabber too).
@@ -322,6 +324,66 @@ struct WorkoutDetailView: View {
                     Text("Save this route as a standard file you can import into Strava, Garmin Connect, and other apps.")
                 }
             }
+        }
+    }
+
+    /// Pulse Lab: share this workout as a TCX file with its heart-rate trace (and the GPS route when one
+    /// was recorded). Strava's free web upload keeps the heart rate, so no paid Strava API is involved.
+    private var stravaCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                exportTcx()
+            } label: {
+                Label("Share for Strava", systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+            Text("A TCX file with your heart rate. Upload it for free at strava.com/upload, then pick the sport.")
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+            #if os(iOS)
+            Button {
+                showStravaSend = true
+            } label: {
+                Label("Send to Strava", systemImage: "paperplane")
+            }
+            .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+            Text("Only works with a paid Strava plan.")
+                .font(StrandFont.footnote)
+                .foregroundStyle(StrandPalette.textTertiary)
+            #endif
+        }
+        #if os(iOS)
+        .sheet(isPresented: $showStravaSend) {
+            StravaSendSheet(workoutName: WorkoutSource.displaySport(row.sport),
+                            fileName: "pulse-lab-\(row.startTs).tcx",
+                            makeTcx: { await tcxData() })
+        }
+        #endif
+    }
+
+    /// The TCX bytes for this workout: heart rate over the session window plus any recorded GPS fixes.
+    private func tcxData() async -> Data {
+        let startTs = row.startTs, endTs = row.endTs, sport = row.sport
+        let distanceM = row.distanceM, energyKcal = row.energyKcal, avgHr = row.avgHr, maxHr = row.maxHr
+        let fixes = (RouteStore.loadWithPoints(startTs: startTs, sport: sport)?.points ?? []).map {
+            TcxExporter.Fix(ts: Int($0.tMs / 1000), lat: $0.lat, lon: $0.lon)
+        }
+        let hr = await repo.hrSamples(from: startTs, to: endTs, limit: 100_000)
+            .map { TcxExporter.HR(ts: $0.ts, bpm: $0.bpm) }
+        return await Task.detached(priority: .userInitiated) {
+            TcxExporter.render(startTs: startTs, endTs: endTs, sport: sport, hr: hr, route: fixes,
+                               energyKcal: energyKcal, distanceM: distanceM, avgHr: avgHr, maxHr: maxHr)
+        }.value
+    }
+
+    @MainActor private func exportTcx() {
+        let name = "pulse-lab-\(row.startTs).tcx"
+        Task {
+            let data = await tcxData()
+            let url = NoopScratch.file(name)
+            do { try data.write(to: url) } catch { return }
+            FileExport.exportFile(at: url, suggestedName: name)
         }
     }
 
