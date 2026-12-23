@@ -17,6 +17,8 @@ import WhoopStore
 struct LiftProgramImportSheet: View {
     /// Called after programs have been written, so the hub can reload.
     var onImported: () async -> Void
+    /// Pulse Lab: a sheet already handed over (a coach link), parsed on appear instead of picking a file.
+    var initialData: Data? = nil
 
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
@@ -61,6 +63,17 @@ struct LiftProgramImportSheet: View {
                             .disabled(importing)
                     }
                 }
+            }
+        }
+        .task {
+            guard parsed == nil, let initialData else { return }
+            do {
+                parsed = try LiftProgramSheetImporter.parse(data: initialData)
+                failure = nil
+            } catch let error as LiftProgramSheetImporter.ImportError {
+                failure = message(for: error)
+            } catch {
+                failure = String(localized: "That file could not be read.")
             }
         }
         .fileImporter(isPresented: $picking,

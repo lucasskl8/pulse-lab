@@ -46,6 +46,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>noop</string>
+				<string>pulselab</string>
 			</array>
 		</dict>
 	</array>
