@@ -56,6 +56,8 @@ struct LiveWorkoutView: View {
                     // observation, so a GPS fix re-renders only this card. Renders nothing until the first
                     // accepted fix, so non-GPS / denied sessions leave the stack unchanged.
                     AnyView(DistancePaceRowIfPresent(recorder: model.gpsRecorder)),
+                    // Pulse Lab: ghost run against a goal pace, beeps when off pace.
+                    AnyView(GhostPaceCard(recorder: model.gpsRecorder)),
                 ]
                 ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
                     card.staggeredAppear(index: index)
