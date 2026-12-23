@@ -16,6 +16,8 @@ final class LiftAutoRest {
 
     static let detectKey = "pulselab.autoRest.detectSetEnd"
     static let modeKey = "pulselab.autoRest.mode"   // "time" or "heartRate"
+    /// The user's rest time in seconds; 0 keeps the rest planned for the exercise.
+    static let restSecKey = "pulselab.autoRest.restSec"
 
     /// How far above the set's starting heart rate counts as a real set (bpm).
     static let riseBpm = 12
@@ -68,6 +70,11 @@ final class LiftAutoRest {
                 restSlot = slot
                 restStartedAt = now
                 beepedRestEnd = false
+                let chosen = d.object(forKey: Self.restSecKey) as? Int ?? 90
+                if chosen > 0, d.string(forKey: Self.modeKey) != "heartRate" {
+                    controller.setRestLength(chosen)
+                    return
+                }
             }
             let nowSec = Int(now.timeIntervalSince1970)
             if d.string(forKey: Self.modeKey) == "heartRate" {

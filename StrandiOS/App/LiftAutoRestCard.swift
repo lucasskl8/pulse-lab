@@ -5,6 +5,9 @@ import StrandDesign
 struct LiftAutoRestCard: View {
     @AppStorage(LiftAutoRest.detectKey) private var detect = false
     @AppStorage(LiftAutoRest.modeKey) private var mode = "time"
+    @AppStorage(LiftAutoRest.restSecKey) private var restSec = 90
+    @State private var typing = false
+    @State private var typed = ""
 
     var body: some View {
         NoopCard {
@@ -22,11 +25,35 @@ struct LiftAutoRestCard: View {
                     Text("Heart rate back down").tag("heartRate")
                 }
                 .pickerStyle(.segmented)
-                Text(mode == "time"
-                     ? "Beeps when the planned rest runs out. Set it per exercise in your program, for example 90 s."
-                     : "Beeps and starts the next set when your heart rate is back near where the set began (at least 30 s, at most 4 min).")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                if mode == "time" {
+                    HStack {
+                        Text("Rest time").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+                        Spacer()
+                        Menu {
+                            ForEach(Array(stride(from: 60, through: 300, by: 30)), id: \.self) { s in
+                                Button(Self.label(s)) { restSec = s }
+                            }
+                            Button("Type a time…") { typed = String(restSec); typing = true }
+                        } label: {
+                            Text(Self.label(restSec)).font(StrandFont.subhead)
+                        }
+                        .tint(StrandPalette.accent)
+                    }
+                    Text("Beeps when the rest is over.")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                } else {
+                    Text("Beeps and starts the next set when your heart rate is back near where the set began (at least 30 s, at most 4 min).")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                }
             }
         }
+        .alert("Rest time in seconds", isPresented: $typing) {
+            TextField("90", text: $typed).keyboardType(.numberPad)
+            Button("Save") { if let v = Int(typed), v >= 10, v <= 1800 { restSec = v } }
+            Button("Cancel", role: .cancel) {}
+        }
     }
+
+    /// "1:30" style label for a rest length in seconds.
+    static func label(_ seconds: Int) -> String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
 }

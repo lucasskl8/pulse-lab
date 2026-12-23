@@ -473,6 +473,12 @@ final class LiftSessionController: ObservableObject {
     /// From the screen the two are indistinguishable, which is the point: the user asked to be able
     /// to type into whichever row they are looking at, and being mid-set somewhere else is not a
     /// reason to refuse.
+    /// Pulse Lab: set the running rest's length (seconds from its start). Re-arms the rest timers.
+    func setRestLength(_ seconds: Int) {
+        engine?.setRestLength(seconds)
+        persist()
+    }
+
     func updateSet(_ slot: LiftSlot, weightKg: Double?, reps: Int?, rpe: Double?, isWarmup: Bool) {
         if engine?.recordedSet(for: slot) != nil {
             engine?.updateSet(slot, weightKg: weightKg, reps: reps, rpe: rpe, isWarmup: isWarmup)
