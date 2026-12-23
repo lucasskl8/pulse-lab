@@ -9,6 +9,8 @@ import VisionKit
 /// add food: search, barcode, voice and a meal photo sent to the user's own AI chat. No paid key.
 struct NutritionView: View {
     @ObservedObject private var store = NutritionStore.shared
+    @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var profile: ProfileStore
     @State private var day = Date()
     @State private var sheet: AddSheet?
     @State private var photoItem: PhotosPickerItem?
@@ -32,6 +34,7 @@ struct NutritionView: View {
         ScreenScaffold(title: "Nutrition", subtitle: "Calories and macros you log") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 totalsCard
+                if !todays.isEmpty { balanceCard }
                 addCard
                 photoCard
                 if !todays.isEmpty { entriesCard }
@@ -174,6 +177,81 @@ struct NutritionView: View {
     }
 
     private func grams(_ g: Double) -> String { "\(Int(g.rounded())) g" }
+
+    private static let dayKey: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    private func balance(on date: Date) -> NutritionBalance {
+        let metric = repo.days.first { $0.day == Self.dayKey.string(from: date) }
+        return NutritionBalance.make(entries: store.entries(on: date), strapKcal: metric?.activeKcalEst,
+                                     trainingDay: (metric?.exerciseCount ?? 0) > 0,
+                                     weightKg: profile.weightKg, heightCm: profile.heightCm,
+                                     age: profile.age, sex: profile.sex)
+    }
+
+    /// Average balance over the last 7 days that have food logged (today excluded while it runs).
+    private var weekAverage: (kcal: Double, days: Int)? {
+        let cal = Calendar.current
+        let start = cal.isDateInToday(day) ? 1 : 0
+        let logged = (start..<(start + 7)).compactMap { cal.date(byAdding: .day, value: -$0, to: day) }
+            .filter { !store.entries(on: $0).isEmpty }
+        guard logged.count >= 3 else { return nil }
+        return (logged.map { balance(on: $0).balanceKcal }.reduce(0, +) / Double(logged.count), logged.count)
+    }
+
+    private var balanceCard: some View {
+        let b = balance(on: day)
+        let isToday = Calendar.current.isDateInToday(day)
+        let diff = Int(b.balanceKcal.rounded())
+        return NoopCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Balance").strandOverline()
+                HStack(alignment: .firstTextBaseline) {
+                    Text(diff < 0 ? "Deficit" : "Surplus")
+                        .font(StrandFont.headline)
+                        .foregroundStyle(diff < 0 ? StrandPalette.metricCyan : StrandPalette.metricAmber)
+                    Spacer()
+                    Text("\(abs(diff)) kcal").font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
+                }
+                Text(b.burnedFromStrap
+                     ? (isToday ? "Eaten \(Int(b.intakeKcal.rounded())) kcal, burned \(Int(b.burnedKcal.rounded())) kcal so far (strap estimate)."
+                                : "Eaten \(Int(b.intakeKcal.rounded())) kcal, burned \(Int(b.burnedKcal.rounded())) kcal (strap estimate).")
+                     : "Eaten \(Int(b.intakeKcal.rounded())) kcal, burned about \(Int(b.burnedKcal.rounded())) kcal (estimate from your profile).")
+                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                levelRow("Protein", value: b.protein, target: b.proteinTarget, level: b.proteinLevel)
+                levelRow("Carbs", value: b.carbs, target: b.carbsTarget, level: b.carbsLevel)
+                Text(b.trainingDay ? "Targets for a training day." : "Targets for a rest day.")
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                if let week = weekAverage {
+                    let kg = NutritionBalance.weeklyWeightChangeKg(averageBalanceKcal: week.kcal)
+                    Text(abs(kg) < 0.1
+                         ? "Last \(week.days) logged days: about even. Your weight should stay stable."
+                         : (kg < 0 ? "Last \(week.days) logged days: \(Int(abs(week.kcal).rounded())) kcal a day under. At this pace you lose about \(String(format: "%.1f", abs(kg))) kg a week."
+                                   : "Last \(week.days) logged days: \(Int(week.kcal.rounded())) kcal a day over. At this pace you gain about \(String(format: "%.1f", kg)) kg a week."))
+                        .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+                }
+                Text("Rough guide, not medical advice. Log everything you eat for it to be right.")
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+            }
+        }
+    }
+
+    private func levelRow(_ title: LocalizedStringKey, value: Double, target: Double, level: NutritionBalance.Level) -> some View {
+        HStack {
+            Text(title).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+            Spacer()
+            Text("\(Int(value.rounded())) / \(Int(target.rounded())) g").font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+            Text(level == .low ? "Too low" : level == .high ? "High" : "On track")
+                .font(StrandFont.caption)
+                .foregroundStyle(level == .ok ? StrandPalette.accent : StrandPalette.statusWarning)
+                .frame(width: 70, alignment: .trailing)
+        }
+    }
 }
 
 /// One food with its kcal per 100 g, a favourite star, and an Add button that asks for the grams.
