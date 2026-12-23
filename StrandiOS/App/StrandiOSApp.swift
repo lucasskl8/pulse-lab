@@ -114,6 +114,8 @@ struct StrandiOSApp: App {
                 model?.live.append(log: AppModel.stamped(line))
             })
         _liftSession = StateObject(wrappedValue: liftSession)
+        // Pulse Lab: end sets from heart rate and beep when the rest is over.
+        LiftAutoRest.shared.attach(controller: liftSession, live: model.live)
         let liftActivity = LiftLiveActivityController(log: { [weak model] line in
             model?.live.append(log: AppModel.stamped(line))
         })

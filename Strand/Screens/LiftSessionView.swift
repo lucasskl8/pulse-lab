@@ -108,6 +108,9 @@ struct LiftSessionView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                     header(engine)
+                    #if os(iOS)
+                    LiftAutoRestCard()   // Pulse Lab: auto set end + rest beeps
+                    #endif
                     ForEach(Array(engine.plan.enumerated()), id: \.offset) { index, item in
                         exerciseCard(engine, index: index, item: item)
                     }
