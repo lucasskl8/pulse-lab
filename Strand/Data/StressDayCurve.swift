@@ -81,7 +81,12 @@ enum StressDayCurve {
 
         let hr = await repo.hrSamples(from: from, to: to, limit: 200_000)
         var scored: DaytimeStress.Result = .empty
-        if hr.count >= DaytimeStress.minHourHRSamples {
+        // The awake lens first, unless the wearer picked the Experimental one. Nil falls through.
+        let awake = personalBaseline ? nil
+            : await AwakeStressDay.today(repo: repo, now: now, calendar: calendar)
+        if let awake {
+            scored = awake
+        } else if hr.count >= DaytimeStress.minHourHRSamples {
             let rr = await repo.rrIntervals(from: from, to: to, limit: 200_000)
             // Wrist accelerometer for the motion gate, so an ambulatory hour reads as exertion rather
             // than as stress. Empty on hardware or imports without gravity, which degrades to no masking

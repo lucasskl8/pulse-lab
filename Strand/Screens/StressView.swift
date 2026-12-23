@@ -3,6 +3,7 @@ import Foundation
 import StrandDesign
 import StrandAnalytics
 import WhoopStore
+import WhoopProtocol
 
 /// The shared explanation for an activity-masked gap on the Stress screen and hosted Today cards.
 /// Whole-phrase singular/plural variants keep the sentence natural in every catalog locale.
@@ -53,6 +54,8 @@ struct StressView: View {
     /// (`.baselineRelative`, once enough worn history exists) instead of the day's own calm hours
     /// (`.dayRelative`). Drives only the explanatory copy — the 0–3 scale + bands are identical either way.
     @State private var daytimeUsesPersonalBaseline = false
+    /// Whether today's timeline came from the awake lens (`AwakeStress`). Drives only the caption.
+    @State private var daytimeUsesAwakeLevel = false
     /// Drives the Breathe sheet presented from the sustained-stress suggestion.
     @State private var showBreathe = false
 
@@ -144,6 +147,16 @@ struct StressView: View {
         // chooseable lens, not a silent default. The mode is resolved only AFTER the HR-count guard above,
         // so the trailing-history reads are never paid on a day with no scorable timeline — and are never
         // paid at all while the toggle is OFF (the default), keeping the read byte-identical to before.
+        // The awake lens is the default; the Experimental toggle, or too little history, uses the older read.
+        guard let awake = await StressLoadCancellation.read({
+            PuffinExperiment.stressPersonalBaselineEnabled ? nil : await AwakeStressDay.today(repo: repo)
+        }) else { return }
+        if let awake {
+            daytime = awake
+            daytimeUsesAwakeLevel = true
+            await loadAdvancedReadouts(rr)
+            return
+        }
         guard let mode = await StressLoadCancellation.read({
             await DaytimeStressMode.selected(
                 repo: repo,
@@ -175,10 +188,14 @@ struct StressView: View {
             }
         }) else { return }
         daytime = timeline
+        daytimeUsesAwakeLevel = false
         // Publish the mode with the timeline it describes, after the same cancellation check.
         if case .baselineRelative = mode { daytimeUsesPersonalBaseline = true }
         else { daytimeUsesPersonalBaseline = false }
+        await loadAdvancedReadouts(rr)
+    }
 
+    private func loadAdvancedReadouts(_ rr: [RRInterval]) async {
         // ADDITIVE advanced readouts, computed on-demand from the SAME `rr` (no extra fetch, no
         // DB / schema change, and no effect on the 0..3 score above). Each engine returns nil when
         // its own gate is not met (Baevsky needs >= 20 clean beats; freq-HRV needs >= 60 s span),
@@ -221,6 +238,19 @@ struct StressView: View {
             heroCard(model)
                 .staggeredAppear(index: 0)
 
+            // 1a. Today's intraday timeline — when in the day stress ran high, + a
+            //    passive Breathe suggestion when the recent hours stay elevated.
+            // #2535: THREE states, not two. `daytime` is nil only while the read is still running, and this
+            // used to render nothing then, so a fold that takes seconds looked exactly like a day with no
+            // data. An empty `scored` after the read is a fact about the day and still stays silent.
+            if daytime == nil {
+                daytimeLoading()
+                    .staggeredAppear(index: 1)
+            } else if let daytime, !daytime.scored.isEmpty {
+                daytimeSection(daytime)
+                    .staggeredAppear(index: 1)
+            }
+
             // 1b. ADVANCED HRV readouts (additive, on-demand). A separate, clearly-labelled card
             //     that appears only when at least one engine returned a value. It sits BELOW the
             //     hero and never alters the hero, the markers or the timeline.
@@ -235,19 +265,6 @@ struct StressView: View {
                 tileGrid(model)
             }
             .staggeredAppear(index: 1)
-
-            // 3. Today's intraday timeline — when in the day stress ran high, + a
-            //    passive Breathe suggestion when the recent hours stay elevated.
-            // #2535: THREE states, not two. `daytime` is nil only while the read is still running, and this
-            // used to render nothing then, so a fold that takes seconds looked exactly like a day with no
-            // data. An empty `scored` after the read is a fact about the day and still stays silent.
-            if daytime == nil {
-                daytimeLoading()
-                    .staggeredAppear(index: 2)
-            } else if let daytime, !daytime.scored.isEmpty {
-                daytimeSection(daytime)
-                    .staggeredAppear(index: 2)
-            }
 
             // 4. Trend over the chosen window.
             trendSection(model)
@@ -378,7 +395,10 @@ struct StressView: View {
     /// Explicit `LocalizedStringKey` so BOTH variants stay in the string catalog (a ternary inside
     /// `Text(_:)` would resolve to the verbatim, non-localized `String` overload).
     private var daytimeTimelineCaption: LocalizedStringKey {
-        daytimeUsesPersonalBaseline
+        if daytimeUsesAwakeLevel {
+            return "Each hour compares your heart rate with your usual awake level, after allowing for how much you moved. 1.5 is your usual. Sleep and workouts are left out. Caffeine, excitement or illness can raise it too."
+        }
+        return daytimeUsesPersonalBaseline
             ? "The line is each waking hour's 0-3 proxy, scored against your personal daytime baseline (how your own days usually run). The bar below splits your day into calm, moderate and high stress time."
             : "The line is each waking hour's 0-3 proxy, scored against your own calm hours today. The bar below splits your day into calm, moderate and high stress time."
     }
@@ -1170,6 +1190,19 @@ struct DaytimeLoadLine: View {
 }
 
 // MARK: - Stress totals (Calm / Moderate / High) split for the day
+
+/// The newest scored hour as "level · band", for the Today stress card.
+struct LatestStressLabel: View {
+    let hours: [DaytimeStress.HourPoint]
+
+    var body: some View {
+        if let level = hours.last(where: { $0.level != nil })?.level {
+            Text(verbatim: "\(StressTrace.formatLevel(level)) · \(StressBand(score: level).title)")
+                .font(StrandFont.captionNumber)
+                .foregroundStyle(StressRamp.color(level))
+        }
+    }
+}
 
 /// Splits the day's SCORED waking hours into the three stress bands and exposes each
 /// band's share + duration. Each intraday bucket is one hour (`DaytimeStress.bucketSeconds`),

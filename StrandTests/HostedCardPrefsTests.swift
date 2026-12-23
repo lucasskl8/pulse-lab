@@ -77,6 +77,22 @@ final class HostedCardPrefsTests: XCTestCase {
         XCTAssertEqual(HostedCardPrefs.decodeEnabled("   "), [])
     }
 
+    func testStressCardIsAddedOnceAndRemovingItSticks() throws {
+        let name = "HostedCardPrefsTests.stressOnce"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.removePersistentDomain(forName: name)
+        defaults.set("[\"sleep.sleepMarks\"]", forKey: HostedCardPrefs.selectionKey)
+        func cards() -> [HostedCard] {
+            HostedCardPrefs.decodeEnabled(defaults.string(forKey: HostedCardPrefs.selectionKey) ?? "")
+        }
+        HostedCardPrefs.showStressOnce(defaults)
+        XCTAssertEqual(cards(), [.stressToday, .sleepMarks])
+        defaults.set("[]", forKey: HostedCardPrefs.selectionKey)
+        HostedCardPrefs.showStressOnce(defaults)
+        XCTAssertEqual(cards(), [])
+    }
+
     func testEncodeDecodeRoundTripsInOrder() {
         let selection: [HostedCard] = [.sleepMarks]
         let encoded = HostedCardPrefs.encode(selection)
