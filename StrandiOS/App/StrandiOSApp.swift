@@ -36,6 +36,8 @@ struct StrandiOSApp: App {
     /// swiping the workout sheet away must not stop the clock, silence the strap or drop the
     /// double-tap handler. See `LiftSessionController`.
     @StateObject private var liftSession: LiftSessionController
+    /// Pulse Lab: a workout plan opened from a coach link, shown as the import preview.
+    @State private var coachPlan: CoachPlanLink?
     @Environment(\.scenePhase) private var scenePhase
     /// Appearance preference (System/Light/Dark). Default follows the OS; the Settings picker writes it.
     @AppStorage(AppearanceMode.storageKey) private var appearanceRaw = AppearanceMode.system.rawValue
@@ -325,6 +327,14 @@ struct StrandiOSApp: App {
                     if url.host == "import-health" {
                         model.handleHealthImportURL(url)
                     }
+                    // Pulse Lab: a coach's plan link, pulselab://plan?d=<base64url CSV>.
+                    if url.scheme == "pulselab", url.host == "plan", let plan = CoachPlanLink(url: url) {
+                        coachPlan = plan
+                    }
+                }
+                .sheet(item: $coachPlan) { plan in
+                    LiftProgramImportSheet(onImported: { await model.repo.refresh() }, initialData: plan.csv)
+                        .environmentObject(model.repo)
                 }
                 .alert("Import Apple Health data?", isPresented: healthImportAlertPresented) {
                     healthImportAlertButtons
