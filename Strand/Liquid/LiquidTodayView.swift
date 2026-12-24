@@ -839,7 +839,11 @@ struct LiquidTodayView: View {
             // a second drawing of the same day.
             NoopCard(tint: StressRamp.calm) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Stress through the day").strandOverline()
+                    HStack {
+                        Text("Stress through the day").strandOverline()
+                        Spacer()
+                        LatestStressLabel(hours: hostedStressHours)
+                    }
                     if hostedStressHours.contains(where: { $0.level != nil }) {
                         DaytimeLoadLine(hours: hostedStressHours)
                     } else {

@@ -167,6 +167,17 @@ enum HostedCardPrefs {
     /// UserDefaults key — a JSON array of `HostedCard` ids in display order. In the `.noopbak` whitelist.
     static let selectionKey = "today.hostedCards"
 
+    /// Pulse Lab: put today's stress curve on Today once. The card existed but had to be found in
+    /// Customise, so the app looked like it had no stress monitor. Runs once, so removing it sticks.
+    static func showStressOnce(_ defaults: UserDefaults = .standard) {
+        let doneKey = "today.hostedCards.stressShown"
+        guard !defaults.bool(forKey: doneKey) else { return }
+        defaults.set(true, forKey: doneKey)
+        let cards = decodeEnabled(defaults.string(forKey: selectionKey) ?? "")
+        guard !cards.contains(.stressToday) else { return }
+        defaults.set(encode([.stressToday] + cards), forKey: selectionKey)
+    }
+
     /// Encode an ordered list of hosted cards into the stored JSON string. Falls back to a comma-joined
     /// string if JSON encoding ever fails (it won't for [String]), so the value is always decodable.
     static func encode(_ cards: [HostedCard]) -> String {

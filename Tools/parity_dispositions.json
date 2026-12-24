@@ -500,6 +500,158 @@
       "identity_sha256": "69070eca5805008ec4f5eb136207f431380efeb982f2dd36292d71a44ec05f8a",
       "platform": "swift",
       "rationale": "Pulse Lab is an iPhone-only fork: the ski-day classifier feeds only the iOS ski screen and has no Android consumer, so no Kotlin twin is built (this PR is Swift-only)."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-file",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift",
+      "identity_sha256": "860684fa411f76ddeb0ff0c1c7bab016ca5e272806d807138dd52ac79fb44897",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::overlaps/2#1",
+      "identity_sha256": "731872aaf426dc7d6343d10ef78a4cd3c8255e540a2693cebb318a6ba35d6f27",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::epochs/4#1",
+      "identity_sha256": "e1a9bfd3bf002bf78f7318a5af0732b078257a954209d7d6c2be70923a4114c4",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::share/1#1",
+      "identity_sha256": "aa3112862607e465c318b6c0204ee68b379b20a5d102dfa5b4c2718d8cc4e7d9",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::exertion/1#1",
+      "identity_sha256": "651594034c82e807e387d7bbac32ede72bda5279159c101e33cc8a9f68d0f0c5",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::dayStats/4#1",
+      "identity_sha256": "c9b01a8227b3923ee5cc11879a10c07f6e275e19c2a85fa719b017cc9af25ddc",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::baseline/1#1",
+      "identity_sha256": "05d94b283d8841142ebdcabbf3ff7a7b292b896989ec4f89a9368407ceeffcb5",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::analyze/6#1",
+      "identity_sha256": "f0e464cb9b22e40ee5a3babd0838df14cdf94666b46dadb31f634a352c0f11e2",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::point/1#1",
+      "identity_sha256": "e9f11cf2daa98d917f6c6d946a46855af86d475bf21d94c3047308cc6f8ef07a",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::trimmed/1#1",
+      "identity_sha256": "41c201dca9906bc58d144e8cfde121262238156745c4b72d8d334b8305cd0baa",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::keep/1#1",
+      "identity_sha256": "3a03c15d2e48ff6c21ac0024f169aae10d1d0dbc8a1e5ebced491302fe6b8d8f",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::baselineDays",
+      "identity_sha256": "427ffab9aada59b53edb25c830505e273a80903065dc95c8629881fd27bd8859",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::epochSeconds",
+      "identity_sha256": "ab22605cdc4bea16ab3df3c46d216c5451cc15e9b9207eb66143b788d73ab92a",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::minBaselineDays",
+      "identity_sha256": "782d8e258eebe9a12596d7e7162e29ef0a6a119e737417bf0ea43045b29fdcf7",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::minDayEpochs",
+      "identity_sha256": "a21383cf17f40693d60dcda540051959395341508038fbfcad6512d60bf6c18e",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::minEpochHRSamples",
+      "identity_sha256": "cd81d1a217d902e9a89e0fde176a304059d7475f816b89e3469bcdadf63494c9",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::minHourEpochs",
+      "identity_sha256": "1f6b0d2e6097b94e7d82b1f7fc08e16b78598bd3797e845196636096d0883c28",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::minSpreadBPM",
+      "identity_sha256": "3957ca97c87f53d39bd74b1db65f054ef896cdc4e889a62177c1e389dd4ef3e9",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/StrandAnalytics/Sources/StrandAnalytics/AwakeStress.swift::movingFraction",
+      "identity_sha256": "e422e262749e59ad3607c52ede2f29747ab445db8f5c34190928baa4dd66ca2f",
+      "platform": "swift",
+      "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
     }
   ]
 }

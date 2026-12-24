@@ -38,6 +38,16 @@ final class StressPersonalBaselineSurfaceTests: XCTestCase {
         XCTAssertTrue(producer.contains("memos[personalBaseline]"))
     }
 
+    /// The Stress screen and the shared Today/widget producer must take the awake lens from one resolver,
+    /// or the same hour could read two different levels on two surfaces.
+    func testDetailAndProducerShareTheAwakeLens() throws {
+        for path in ["Strand/Screens/StressView.swift", "Strand/Data/StressDayCurve.swift"] {
+            let body = try source(path)
+            XCTAssertTrue(body.contains("await AwakeStressDay.today("), path)
+            XCTAssertFalse(body.contains("AwakeStress.analyze("), path)
+        }
+    }
+
     func testWidgetPublisherRetainsTheCheapDefaultMode() throws {
         let widget = try source("StrandiOS/Widgets/WidgetPublish.swift")
         XCTAssertFalse(widget.contains("personalBaseline:"))
