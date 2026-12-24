@@ -50,8 +50,6 @@ struct SmartAlarmView: View {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                 windowHero
                 #if os(iOS)
-                // Pulse Lab: a ringing AlarmKit phone alarm, ahead of the strap's silent buzz.
-                PhoneAlarmCard()
                 SmartWakeWindowCard()
                 #endif
                 strapAlarmCard

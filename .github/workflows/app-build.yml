@@ -163,6 +163,11 @@ jobs:
             sleep 20
             xcrun simctl io "$UDID" screenshot "shots/$tab-end.png"
           done
+          for screen in alarm plan strap more; do
+            xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab lab --pl-open "$screen"
+            sleep 15
+            xcrun simctl io "$UDID" screenshot "shots/open-$screen.png"
+          done
       # The same pictures, small, as text in the log: the log can be read where artifact downloads can't.
       - name: Screenshots in the log
         if: matrix.scheme == 'NOOPiOS'

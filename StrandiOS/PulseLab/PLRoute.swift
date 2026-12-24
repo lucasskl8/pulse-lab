@@ -6,7 +6,7 @@ import WhoopStore
 enum PLRoute: String, Hashable, Identifiable {
     case breathing, hrvSpot, alarms, journal, labBook, fused, rhythm, insightsHub, intelligence, coach, explore, compare
     case live, workouts, liftLog, health, stress, intervals, appleHealth, dataSources, limitations, backup, shortcuts
-    case automations, testCentre, siri, power, settings, devices, foodLog
+    case automations, testCentre, siri, power, settings, devices, foodLog, more
 
     var id: String { rawValue }
 
@@ -42,6 +42,7 @@ enum PLRoute: String, Hashable, Identifiable {
         case .settings: SettingsView()
         case .devices: DevicesView()
         case .foodLog: NutritionView()
+        case .more: PLMoreView()
         }
     }
 
@@ -56,7 +57,7 @@ enum PLRoute: String, Hashable, Identifiable {
 
 /// Sheets the shell presents.
 enum PLSheet: Identifiable, Equatable {
-    case route(PLRoute), workout(WorkoutRow), quickActions, exportAI, coachLink, alarm, about
+    case route(PLRoute), workout(WorkoutRow), quickActions, exportAI, coachLink, alarm, about, newPlan, strap
 
     var id: String {
         switch self {
@@ -67,6 +68,8 @@ enum PLSheet: Identifiable, Equatable {
         case .coachLink: return "coach"
         case .alarm: return "alarm"
         case .about: return "about"
+        case .newPlan: return "plan"
+        case .strap: return "strap"
         }
     }
 }

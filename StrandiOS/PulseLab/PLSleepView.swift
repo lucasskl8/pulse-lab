@@ -9,8 +9,8 @@ struct PLSleepView: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var behavior: BehaviorStore
     @AppStorage(SmartWakeController.windowKey) private var wakeWindow = 0
-    @AppStorage("pulselab.phoneAlarm.enabled") private var phoneAlarm = false
-    @AppStorage("pulselab.phoneAlarm.minutes") private var phoneAlarmMinutes = 7 * 60
+    @AppStorage(PhoneAlarm.enabledKey) private var phoneAlarm = false
+    @AppStorage(PhoneAlarm.minutesKey) private var phoneAlarmMinutes = 7 * 60
     @State private var heart: [(ts: Int, value: Double)] = []
 
     var body: some View {
@@ -88,14 +88,14 @@ struct PLSleepView: View {
     }
 
     private var alarmTitle: String {
-        if behavior.smartAlarmEnabled { return "Smart alarm · " + PLAlarmSheet.clock(behavior.smartAlarmMinutes) }
-        return phoneAlarm ? "Phone alarm · " + PLAlarmSheet.clock(phoneAlarmMinutes) : "Smart alarm · off"
+        if behavior.smartAlarmEnabled { return "Alarm · " + PLAlarmSheet.clock(behavior.smartAlarmMinutes) }
+        return phoneAlarm ? "Alarm · " + PLAlarmSheet.clock(phoneAlarmMinutes) : "Alarm · off"
     }
 
     private var alarmDetail: String {
-        guard behavior.smartAlarmEnabled else { return "Tap to set when to wake up" }
-        var parts = [wakeWindow > 0 ? "Strap buzz in light sleep, \(wakeWindow) min window" : "Strap buzz at the set time"]
-        if phoneAlarm { parts.append("phone alarm at \(PLAlarmSheet.clock(phoneAlarmMinutes)) as backup") }
+        guard behavior.smartAlarmEnabled else { return phoneAlarm ? "Phone rings" : "Tap to set when to wake up" }
+        var parts = [wakeWindow > 0 ? "Strap buzz, up to \(wakeWindow) min earlier in light sleep" : "Strap buzz"]
+        if phoneAlarm { parts.append(phoneAlarmMinutes == behavior.smartAlarmMinutes ? "phone rings too" : "phone rings at \(PLAlarmSheet.clock(phoneAlarmMinutes))") }
         return parts.joined(separator: ", ")
     }
 

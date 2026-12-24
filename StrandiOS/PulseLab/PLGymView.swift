@@ -31,6 +31,7 @@ private struct PLLiftView: View {
     @State private var items: [LiftProgramItemRow] = []
     @State private var editing: String?
     @State private var creating = false
+    @State private var revising = false
     @State private var heard: String?
 
     private var program: LiftProgramRow? { programs.first { $0.id == programId } ?? programs.first }
@@ -49,7 +50,8 @@ private struct PLLiftView: View {
             .task(id: "\(session.savedSessions)-\(repo.refreshSeq)") { await load() }
             .task(id: program?.id) { await loadItems() }
             .onChange(of: state.sheet) { _, sheet in if sheet == nil { Task { await load() } } }
-            .sheet(isPresented: $creating) { LiftProgramEditorSheet(program: nil, onSaved: { await load() }) }
+            .sheet(isPresented: $creating) { PLPlanSheet(program: nil) { await saved($0) } }
+            .sheet(isPresented: $revising) { PLPlanSheet(program: program) { await saved($0) } }
     }
 
     // MARK: Live
@@ -74,7 +76,7 @@ private struct PLLiftView: View {
                 }
             }
             HStack(spacing: 8) {
-                Button(action: act) { Text(verbatim: action) }.buttonStyle(.plMint).disabled(!session.isActive && items.isEmpty)
+                Button(action: act) { Text(verbatim: action) }.buttonStyle(.plMint)
                 Button(action: toggleVoice) {
                     Image(systemName: "mic").font(.system(size: 18, weight: .medium)).foregroundStyle(voice.isRecording ? PL.bad : PL.ink)
                         .frame(width: 46, height: 46).background(Circle().fill(PL.card2))
@@ -106,7 +108,7 @@ private struct PLLiftView: View {
     }
 
     private var action: String {
-        guard let engine = session.engine else { return items.isEmpty ? "Add a plan first" : "Start workout" }
+        guard let engine = session.engine else { return items.isEmpty ? "Make a plan" : "Start workout" }
         switch engine.stage {
         case .warmup: return "Start first set"
         case .working: return "End set"
@@ -142,13 +144,18 @@ private struct PLLiftView: View {
 
     private func act() {
         heard = nil
-        guard let engine = session.engine else { Task { await start() }; return }
+        guard let engine = session.engine else {
+            if items.isEmpty { makePlan() } else { Task { await start() } }
+            return
+        }
         switch engine.stage {
         case .finished: session.isPresented = true
         case .resting(let slot, _) where engine.slotAfter(slot) == nil: session.isPresented = true
         default: session.advance()
         }
     }
+
+    private func makePlan() { if program == nil { creating = true } else { revising = true } }
 
     private func start() async {
         guard let program, !items.isEmpty, let store = await repo.storeHandle() else { return }
@@ -225,31 +232,27 @@ private struct PLLiftView: View {
                 } else if program != nil {
                     Menu {
                         ForEach(programs, id: \.id) { p in Button { programId = p.id } label: { Text(verbatim: p.name) } }
+                        Button { revising = true } label: { Label { Text(verbatim: "Edit this plan") } icon: { Image(systemName: "pencil") } }
                         Button { creating = true } label: { Label { Text(verbatim: "New plan") } icon: { Image(systemName: "plus") } }
                         Button { state.sheet = .route(.liftLog) } label: { Label { Text(verbatim: "All plans and history") } icon: { Image(systemName: "list.bullet") } }
-                    } label: { Text(verbatim: "tap a line to edit · change plan").font(PL.font(12.5, .medium)).foregroundStyle(PL.mint) }
+                    } label: { Text(verbatim: "Edit or change plan").font(PL.font(12.5, .medium)).foregroundStyle(PL.mint) }
                 }
             }
             if let engine = session.engine {
                 ForEach(engine.plan.indices, id: \.self) { planLine($0, engine) }
             } else if items.isEmpty {
-                Text(verbatim: programs.isEmpty ? "Write your own plan here, or open a link from your coach." : "This plan has no exercises yet.").plNote()
-                Button { programs.isEmpty ? (creating = true) : (state.sheet = .route(.liftLog)) } label: { Text(verbatim: programs.isEmpty ? "New plan" : "Edit plan") }.buttonStyle(.plGhost)
+                Text(verbatim: programs.isEmpty ? "Pick from classic exercises, start from a ready-made plan, or open a link from your coach." : "This plan has no exercises yet.").plNote()
+                Button { makePlan() } label: { Text(verbatim: programs.isEmpty ? "New plan" : "Add exercises") }.buttonStyle(.plGhost)
             } else {
                 ForEach(items, id: \.id) { editLine($0) }
             }
         }
     }
 
-    private func detail(sets: Int?, low: Int?, high: Int?, kg: Double?) -> String {
-        let reps = [low, high].compactMap { $0 }.reduce(into: [Int]()) { if $0.last != $1 { $0.append($1) } }.map(String.init).joined(separator: "–")
-        return "\(sets ?? 1)" + (reps.isEmpty ? " sets" : " × \(reps)") + (kg.flatMap { $0 > 0 ? " · \($0.formatted()) kg" : nil } ?? "")
-    }
-
     private func planLine(_ i: Int, _ engine: LiftSessionEngine) -> some View {
         let item = engine.plan[i], done = engine.sets.filter { $0.exerciseIndex == i }.count
         return PLInset(highlighted: engine.currentSlot?.exerciseIndex == i) {
-            line(item.exercise, detail(sets: item.targetSets, low: item.targetRepsLow, high: item.targetRepsHigh, kg: item.targetWeightKg), "\(done)/\(item.targetSets)", done > 0)
+            line(item.exercise, PLTargets.text(sets: item.targetSets, low: item.targetRepsLow, high: item.targetRepsHigh, kg: item.targetWeightKg), "\(done)/\(item.targetSets)", done > 0)
         }
         .opacity(done >= item.targetSets ? 0.55 : 1)
     }
@@ -271,25 +274,13 @@ private struct PLLiftView: View {
             PLInset(highlighted: true) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(verbatim: item.exercise).font(PL.font(15, .bold)).foregroundStyle(PL.ink)
-                    PLAdjust(label: "Sets", value: "\(item.targetSets ?? 1)") { d in edit(item) { $0.targetSets = min(20, max(1, ($0.targetSets ?? 1) + d)) } }
-                    PLAdjust(label: "Reps", value: item.targetRepsLow.map { low in item.targetRepsHigh.map { $0 > low ? "\(low)–\($0)" : "\(low)" } ?? "\(low)" } ?? "–") { d in
-                        edit(item) {
-                            // Moves both ends of a range, keeping its width.
-                            let low = $0.targetRepsLow ?? 8, width = max(0, ($0.targetRepsHigh ?? low) - low), next = min(100, max(1, low + d))
-                            $0.targetRepsLow = next
-                            $0.targetRepsHigh = next + width
-                        }
-                    }
-                    PLAdjust(label: "kg", value: (item.targetWeightKg ?? 0).formatted()) { d in edit(item) {
-                        let kg = min(500, max(0, ($0.targetWeightKg ?? 0) + Double(d) * 2.5))
-                        $0.targetWeightKg = kg > 0 ? kg : nil
-                    } }
+                    PLTargets(item: item) { edit(item, $0) }
                     Button { editing = nil } label: { Text(verbatim: "Done") }.buttonStyle(PLButtonStyle(height: 40))
                 }
             }
         } else {
             Button { editing = item.id } label: {
-                PLInset { line(item.exercise, detail(sets: item.targetSets, low: item.targetRepsLow, high: item.targetRepsHigh, kg: item.targetWeightKg), "0/\(item.targetSets ?? 1)", false) }
+                PLInset { line(item.exercise, PLTargets.text(sets: item.targetSets, low: item.targetRepsLow, high: item.targetRepsHigh, kg: item.targetWeightKg), "0/\(item.targetSets ?? 1)", false) }
             }
             .buttonStyle(.plain)
         }
@@ -320,6 +311,12 @@ private struct PLLiftView: View {
                 }
             }
         }
+    }
+
+    /// Shows the plan just written; after a delete, whichever is left.
+    private func saved(_ id: String?) async {
+        if let id { programId = id }
+        await load()
     }
 
     private func load() async {
@@ -373,18 +370,33 @@ private struct PLIntervalCard: View {
         return Step(working: working, round: round + 1, left: Int((Double(working ? work : cycle) - inside).rounded(.up)))
     }
 
+    /// What each quick plan is, in plain words: what to do, how long it takes and what it is good for.
+    private static func about(_ plan: IntervalQuickPlan) -> (name: String, text: String)? {
+        switch (plan.work, plan.rest) {
+        case (20, 10): return ("Tabata", "20 seconds as hard as you can, 10 seconds rest, 8 times. Very short and very hard: 4 minutes in all.")
+        case (30, 30): return ("30 s on, 30 s off", "30 seconds hard, 30 seconds easy, 10 times. A good first interval session: 10 minutes.")
+        case (40, 20): return ("40 s on, 20 s off", "40 seconds of an exercise, 20 seconds to rest or change exercise, 8 times. Good for circuits: 8 minutes.")
+        case (15, 45): return ("Sprints", "15 seconds flat out, 45 seconds walking, 10 times. For speed and power: 10 minutes.")
+        case (240, 180): return ("4 × 4 minutes", "4 minutes hard, 3 minutes easy, 4 times. Go hard enough that you can only say a few words. It builds endurance and VO2max: 25 minutes. Often called the Norwegian 4x4.")
+        default: return nil
+        }
+    }
+
     var body: some View {
         PLCard(title: "Interval timer", value: "") {
             PLFlow(spacing: 6) {
                 ForEach(IntervalQuickPlan.all) { plan in
                     let on = plan.work == work && plan.rest == rest && plan.rounds == rounds
-                    Button { work = plan.work; rest = plan.rest; rounds = plan.rounds } label: { Text(plan.name) }
+                    Button { work = plan.work; rest = plan.rest; rounds = plan.rounds } label: { Text(verbatim: Self.about(plan)?.name ?? plan.detail) }
                         .buttonStyle(PLButtonStyle(kind: .ghost, full: false, height: 38))
                         .overlay { if on { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(PL.mint) } }
                         .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
             .disabled(startedAt != nil)
+            if let about = IntervalQuickPlan.all.first(where: { $0.work == work && $0.rest == rest && $0.rounds == rounds }).flatMap(Self.about) {
+                Text(verbatim: about.text).plNote()
+            }
             PLTiles([.init(PLFormat.interval(work), "Work"), .init(PLFormat.interval(rest), "Rest"), .init("× \(rounds)", "Rounds")])
             HStack {
                 VStack(alignment: .leading, spacing: 0) {

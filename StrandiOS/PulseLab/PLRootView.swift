@@ -108,7 +108,7 @@ struct PLRootView: View {
         case .labBook: state.sheet = .route(.labBook)
         case .fusedRecord: state.sheet = .route(.fused)
         case .rhythm: state.sheet = .route(.rhythm)
-        case .alarms: state.sheet = .route(.alarms)
+        case .alarms: state.sheet = .alarm
         case .coach: state.sheet = .route(.coach)
         case .activeWorkout: state.sheet = .route(.live)
         case .journal: state.sheet = .route(.journal)
@@ -146,6 +146,8 @@ struct PLRootView: View {
         case .coachLink: PLCoachLinkSheet()
         case .alarm: PLAlarmSheet()
         case .about: PLAboutSheet()
+        case .newPlan: PLPlanSheet(program: nil) { _ in }
+        case .strap: PLStrapSheet()
         }
     }
 
@@ -156,6 +158,15 @@ struct PLRootView: View {
         guard let i = args.firstIndex(of: "--pl-tab"), i + 1 < args.count,
               let tab = PLTab.allCases.first(where: { $0.title.lowercased() == args[i + 1].lowercased() }) else { return }
         state.go(tab)
+        // `--pl-open <plan|alarm|strap|more>` also opens one of the screens behind the tabs.
+        guard let j = args.firstIndex(of: "--pl-open"), j + 1 < args.count else { return }
+        switch args[j + 1] {
+        case "alarm": state.sheet = .alarm
+        case "strap": state.sheet = .strap
+        case "plan": state.sheet = .newPlan
+        case "more": state.open(.more)
+        default: break
+        }
     }
     #endif
 }

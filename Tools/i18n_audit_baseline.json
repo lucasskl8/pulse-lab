@@ -1787,6 +1787,42 @@
       "Today's coaching brief"
     ],
     [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "Alarm off"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "F"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "S"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "Some days have their own strap time. See them"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "T"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "The phone still rings at \\(Self.clock(phoneMinutes)). Use \\(Self.clock(behavior.smartAlarmMinutes)) for both"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "The strap buzz can miss a night, so keep the phone on when it matters."
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "The strap isn't connected. It gets this alarm the next time it connects."
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "Wake me at \\(Self.clock(minutes))"
+    ],
+    [
       "StrandiOS/PulseLab/PLComponents.swift",
       "No data for this period yet."
     ],
@@ -1920,6 +1956,10 @@
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
+      "Add exercises"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
       "All plans and history"
     ],
     [
@@ -1932,7 +1972,11 @@
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
-      "Edit plan"
+      "Edit or change plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Edit this plan"
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
@@ -1965,6 +2009,10 @@
     [
       "StrandiOS/PulseLab/PLGymView.swift",
       "Open full log or finish"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Pick from classic exercises, start from a ready-made plan, or open a link from your coach."
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
@@ -2004,10 +2052,6 @@
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
-      "Write your own plan here, or open a link from your coach."
-    ],
-    [
-      "StrandiOS/PulseLab/PLGymView.swift",
       "\\(engine.sets.count) sets done"
     ],
     [
@@ -2019,80 +2063,76 @@
       "heartRate"
     ],
     [
-      "StrandiOS/PulseLab/PLGymView.swift",
-      "tap a line to edit · change plan"
+      "StrandiOS/PulseLab/PLLabView.swift",
+      "And at the top of your Home Screen. When off, it is still recorded."
     ],
     [
       "StrandiOS/PulseLab/PLLabView.swift",
-      "App"
+      "Heart rate on Lock Screen"
     ],
     [
       "StrandiOS/PulseLab/PLLabView.swift",
-      "Backup and restore"
+      "Look deeper"
     ],
     [
       "StrandiOS/PulseLab/PLLabView.swift",
-      "Battery saving"
+      "More tools"
     ],
     [
       "StrandiOS/PulseLab/PLLabView.swift",
-      "Coach with your own API key"
+      "Show me around"
     ],
     [
       "StrandiOS/PulseLab/PLLabView.swift",
-      "Compare two metrics"
+      "Your data"
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "Everything is computed on the phone. Credits: built on Noop; ideas from OpenStrap."
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Add \\(chosen.count) exercise\\(chosen.count == 1 ? \"\" : \"s\")"
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "Explore every metric"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Add exercises"
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "Export to Shortcuts"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Add “\\(typed)” as your own"
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "Heart rhythm"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Already in this plan"
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "Lift log and history"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Delete plan"
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "Siri and Shortcuts"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Delete this plan? Workouts you already logged stay."
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "Test centre"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Name, for example Upper body"
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "Tools"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Pick exercises"
     ],
     [
-      "StrandiOS/PulseLab/PLLabView.swift",
-      "What the numbers can't do"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Plan name"
     ],
     [
-      "StrandiOS/PulseLab/PLSheets.swift",
-      ", every day"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Save plan"
     ],
     [
-      "StrandiOS/PulseLab/PLSheets.swift",
-      ", on your chosen days"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Search, or type your own"
     ],
     [
-      "StrandiOS/PulseLab/PLSheets.swift",
-      "1. Strap buzz"
-    ],
-    [
-      "StrandiOS/PulseLab/PLSheets.swift",
-      "At \\(Self.clock(behavior.smartAlarmMinutes))"
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Start from a ready-made plan and change it, or pick exercises one by one."
     ],
     [
       "StrandiOS/PulseLab/PLSheets.swift",
@@ -2100,15 +2140,7 @@
     ],
     [
       "StrandiOS/PulseLab/PLSheets.swift",
-      "Buzzes at the first light-sleep moment between \\(Self.clock((behavior.smartAlarmMinutes - window + 1440) % 1440)) and \\(Self.clock(behavior.smartAlarmMinutes)). Leave Pulse Lab running in the background overnight."
-    ],
-    [
-      "StrandiOS/PulseLab/PLSheets.swift",
       "Copy summary"
-    ],
-    [
-      "StrandiOS/PulseLab/PLSheets.swift",
-      "Days and more alarm settings"
     ],
     [
       "StrandiOS/PulseLab/PLSheets.swift",
@@ -2136,15 +2168,7 @@
     ],
     [
       "StrandiOS/PulseLab/PLSheets.swift",
-      "Ring the phone at \\(Self.clock(behavior.smartAlarmMinutes)) too"
-    ],
-    [
-      "StrandiOS/PulseLab/PLSheets.swift",
       "Share the coach page"
-    ],
-    [
-      "StrandiOS/PulseLab/PLSheets.swift",
-      "The strap buzzes at \\(Self.clock(behavior.smartAlarmMinutes))."
     ],
     [
       "StrandiOS/PulseLab/PLSheets.swift",
@@ -2215,6 +2239,18 @@
       "Your first two hours ran \\(Int((early - usual).rounded())) bpm above your usual \\(Int(usual.rounded())). A high start to the night often goes with a lower recovery next morning."
     ],
     [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Looking for your strap…"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Pair or change strap"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Reconnect"
+    ],
+    [
       "StrandiOS/PulseLab/PLStrava.swift",
       "Requires a paid Strava plan."
     ],
@@ -2249,10 +2285,6 @@
     [
       "StrandiOS/PulseLab/PLTodayView.swift",
       "Packs your last 7 days into a short summary you paste into ChatGPT, Claude or Gemini. No API key, nothing is sent by itself."
-    ],
-    [
-      "StrandiOS/PulseLab/PLTodayView.swift",
-      "Tap to pair or reconnect. Your numbers update once it syncs."
     ],
     [
       "StrandiOS/PulseLab/PLTodayView.swift",

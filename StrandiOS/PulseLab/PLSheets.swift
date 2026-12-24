@@ -123,55 +123,6 @@ struct PLCoachLinkSheet: View {
     }
 }
 
-/// Wake time and window: the strap buzzes first, the phone rings as the backup.
-struct PLAlarmSheet: View {
-    @EnvironmentObject private var behavior: BehaviorStore
-    @EnvironmentObject private var model: AppModel
-    @EnvironmentObject private var state: PLState
-    @AppStorage(SmartWakeController.windowKey) private var window = 0
-    @AppStorage("pulselab.phoneAlarm.enabled") private var phoneAlarm = false
-    @AppStorage("pulselab.phoneAlarm.minutes") private var phoneMinutes = 7 * 60
-
-    static func clock(_ minutes: Int) -> String { String(format: "%02d:%02d", minutes / 60 % 24, minutes % 60) }
-
-    var body: some View {
-        PLSheetPage(title: "Smart alarm", subtitle: "The strap wakes you quietly, the phone is the backup.") {
-            HStack {
-                DatePicker(selection: time, displayedComponents: .hourAndMinute) { Text(verbatim: "Wake time") }
-                    .labelsHidden().datePickerStyle(.wheel).frame(height: 130).clipped()
-            }
-            .frame(maxWidth: .infinity)
-            PLSegment(options: SmartWakeController.windowChoices.map { ($0, $0 == 0 ? "On time" : "\($0) min") }, selection: $window)
-            Text(verbatim: window == 0 ? "The strap buzzes at \(Self.clock(behavior.smartAlarmMinutes))."
-                 : "Buzzes at the first light-sleep moment between \(Self.clock((behavior.smartAlarmMinutes - window + 1440) % 1440)) and \(Self.clock(behavior.smartAlarmMinutes)). Leave Pulse Lab running in the background overnight.").plNote()
-            PLInset {
-                Toggle(isOn: Binding(get: { behavior.smartAlarmEnabled }, set: { behavior.smartAlarmEnabled = $0; model.applySmartAlarm() })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "1. Strap buzz").font(PL.font(15, .bold)).foregroundStyle(PL.ink)
-                        Text(verbatim: "At \(Self.clock(behavior.smartAlarmMinutes))" + (behavior.smartAlarmWeekdays.isEmpty || behavior.smartAlarmWeekdays.count == 7 ? ", every day" : ", on your chosen days")).plSmall()
-                    }
-                }
-                .tint(PL.mint)
-            }
-            // The phone alarm keeps its own scheduling, so its card is used as it is.
-            PhoneAlarmCard()
-            if phoneAlarm, behavior.smartAlarmEnabled, phoneMinutes != behavior.smartAlarmMinutes {
-                Button { phoneMinutes = behavior.smartAlarmMinutes } label: { Text(verbatim: "Ring the phone at \(Self.clock(behavior.smartAlarmMinutes)) too") }.buttonStyle(.plGhost)
-            }
-            Button { state.sheet = .route(.alarms) } label: { Text(verbatim: "Days and more alarm settings") }.buttonStyle(.plGhost)
-        }
-    }
-
-    private var time: Binding<Date> {
-        Binding(get: { Calendar.current.date(bySettingHour: behavior.smartAlarmMinutes / 60, minute: behavior.smartAlarmMinutes % 60, second: 0, of: Date()) ?? Date() },
-                set: { d in
-                    let c = Calendar.current.dateComponents([.hour, .minute], from: d)
-                    behavior.smartAlarmMinutes = (c.hour ?? 7) * 60 + (c.minute ?? 0)
-                    model.applySmartAlarm()
-                })
-    }
-}
-
 /// Version, licence and credit. The licence asks for the notice to stay with the app.
 struct PLAboutSheet: View {
     private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }

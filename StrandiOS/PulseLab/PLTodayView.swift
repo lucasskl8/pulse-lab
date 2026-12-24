@@ -132,31 +132,6 @@ struct PLStressCard: View {
     private static func color(_ level: Double) -> Color { level >= DaytimeStress.highBandFloor ? PL.bad : level >= 1 ? PL.warn : PL.mint }
 }
 
-/// Shown only while the strap isn't connected, so a missing number has an explanation and a way out.
-struct PLStrapRow: View {
-    @EnvironmentObject private var live: LiveState
-    @EnvironmentObject private var state: PLState
-
-    var body: some View {
-        if !live.connected {
-            Button { state.sheet = .route(.devices) } label: {
-                HStack(spacing: 11) {
-                    Circle().fill(PL.warn).frame(width: 9, height: 9)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "Strap not connected").font(PL.font(15, .bold)).foregroundStyle(PL.ink)
-                        Text(verbatim: "Tap to pair or reconnect. Your numbers update once it syncs.").font(PL.font(13)).foregroundStyle(PL.mute)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .multilineTextAlignment(.leading)
-                .padding(.vertical, 12).padding(.horizontal, 15)
-                .plSurface()
-            }
-            .buttonStyle(.plain)
-        }
-    }
-}
-
 struct PLWorkoutRow: View {
     let row: WorkoutRow
     @EnvironmentObject private var state: PLState

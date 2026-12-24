@@ -1,58 +1,38 @@
 import SwiftUI
 import StrandDesign
 
-/// Lab: every tool and setting that isn't on a tab of its own.
+/// Lab: the few tools worth a tap, then the strap and settings. Everything rarer is one level down.
 struct PLLabView: View {
     @EnvironmentObject private var state: PLState
-    @EnvironmentObject private var live: LiveState
+    @AppStorage(UnitPrefs.liveActivityKey) private var lockScreenHeartRate = true
 
     private struct Tile: Identifiable { let title: String; let detail: String; let open: () -> Void; var id: String { title } }
 
     var body: some View {
-        PLPage(overline: "Tools and experiments", title: "Lab") {
-            section("Tools", [
-                .init(title: "Export to AI", detail: "Your week as a summary for ChatGPT, Claude or Gemini.") { state.sheet = .exportAI },
-                .init(title: "Workout notes", detail: "Flags altitude that pushed your heart rate up on a ski day.") { state.go(.ski) },
-                .init(title: "Ghost run", detail: "Run against your goal pace, live.") { state.gymMode = .run; state.go(.gym) },
-                .init(title: "Live guides", detail: "Highlights where things are, on your own data.") { state.go(PLGuide.steps[0].tab); state.guide = 0 },
-                .init(title: "Coach link", detail: "Your coach builds a plan on a web page and sends you a link.") { state.sheet = .coachLink },
-                push("Stress", "How hard your body works while you sit still.", .stress),
-            ])
-            section("Health", [
-                push("Breathing coherence", "Paced breathing with a live coherence score.", .breathing),
-                push("HRV spot-check", "A short HRV reading, any time.", .hrvSpot),
-                .init(title: "Smart alarm", detail: "Wakes you in light sleep inside a window.") { state.sheet = .alarm },
-                push("Journal", "Tag caffeine, alcohol, late meals; see what moves your numbers.", .journal),
-                push("Health and cycle", "Vitals, skin temperature and cycle phase.", .health),
-                push("Lab book", "Keep blood results, import a CSV, plot them beside strap data.", .labBook),
-                .init(title: "VO2max estimate", detail: "From your resting heart rate, updated as you sleep.") { state.go(.trends) },
-                push("Strava", "Open a workout to send it, or share a free file to upload.", .workouts),
-            ])
-            section("App", [
-                push("Strap", live.connected ? "Connected" + (live.batteryPct.map { ", battery \(Int($0)) %" } ?? "") : "Not connected. Tap to pair.", .devices),
-                push("Settings", "Your profile, units, heart rate zones and notifications.", .settings),
+        PLPage(overline: "Tools and settings", title: "Lab") {
+            tiles([
+                push("Stress", "Your stress through the day", .stress),
+                push("Breathing", "Calm down with paced breaths", .breathing),
+                push("Journal", "See what helps or hurts your recovery", .journal),
+                .init(title: "Export to AI", detail: "Your week, ready to paste") { state.sheet = .exportAI },
             ])
             PLCard {
-                row("Workouts", .workouts)
-                row("Lift log and history", .liftLog)
-                row("Live heart rate", .live)
-                row("Insights", .insightsHub)
-                row("Compare two metrics", .compare)
-                row("Explore every metric", .explore)
-                row("Heart rhythm", .rhythm)
-                row("Apple Health", .appleHealth)
-                row("Backup and restore", .backup)
-                row("Data sources", .dataSources)
-                row("Automations", .automations)
-                row("Siri and Shortcuts", .siri)
-                row("Export to Shortcuts", .shortcuts)
-                row("Battery saving", .power)
-                row("Coach with your own API key", .coach)
-                row("What the numbers can't do", .limitations)
-                row("Test centre", .testCentre)
-                Button { state.sheet = .about } label: { rowLabel("About and credits") }.buttonStyle(.plain)
+                PLStrapReader { status in PLLinkRow(title: "Strap", value: status.short) { state.sheet = .strap } }
+                PLLinkRow(title: "Alarm") { state.sheet = .alarm }
+                PLLinkRow(title: "Coach link") { state.sheet = .coachLink }
+                PLLinkRow(title: "Settings") { state.open(.settings) }
+                PLLinkRow(title: "More tools") { state.open(.more) }
             }
-            Text(verbatim: "Everything is computed on the phone. Credits: built on Noop; ideas from OpenStrap.").plSmall().padding(.horizontal, 2)
+            PLCard {
+                Toggle(isOn: $lockScreenHeartRate) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: "Heart rate on Lock Screen").font(PL.font(15)).foregroundStyle(PL.ink)
+                        Text(verbatim: "And at the top of your Home Screen. When off, it is still recorded.").plSmall()
+                    }
+                }
+                .tint(PL.mint)
+            }
+            Button { state.go(PLGuide.steps[0].tab); state.guide = 0 } label: { Text(verbatim: "Show me around") }.buttonStyle(.plGhost)
         }
     }
 
@@ -60,9 +40,7 @@ struct PLLabView: View {
         Tile(title: title, detail: detail) { state.open(route) }
     }
 
-    @ViewBuilder private func section(_ title: String, _ tiles: [Tile]) -> some View {
-        Text(verbatim: title).font(PL.font(14, .bold)).foregroundStyle(PL.mute).padding(.horizontal, 2).padding(.top, 4)
-            .accessibilityAddTraits(.isHeader)
+    private func tiles(_ tiles: [Tile]) -> some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 9, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 9) {
             ForEach(tiles) { tile in
                 Button(action: tile.open) {
@@ -73,7 +51,7 @@ struct PLLabView: View {
                     }
                     .multilineTextAlignment(.leading)
                     .padding(12)
-                    .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
                     .plSurface(radius: 16)
                     .contentShape(Rectangle())
                 }
@@ -81,18 +59,54 @@ struct PLLabView: View {
             }
         }
     }
+}
 
-    private func row(_ title: String, _ route: PLRoute) -> some View {
-        Button { state.open(route) } label: { rowLabel(title) }.buttonStyle(.plain)
+/// The rarer tools, grouped, opened from Lab.
+struct PLMoreView: View {
+    @EnvironmentObject private var state: PLState
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: PL.gap) {
+                group("Your data", [("Apple Health", .appleHealth), ("Backup and restore", .backup), ("Import data", .dataSources)])
+                group("Workouts", [("All workouts and Strava", .workouts), ("Lifting history", .liftLog), ("Live heart rate", .live)])
+                group("Health", [("Vitals and cycle", .health), ("Quick HRV reading", .hrvSpot), ("Heart rhythm", .rhythm), ("Blood test results", .labBook)])
+                group("Look deeper", [("Insights", .insightsHub), ("Compare two numbers", .compare), ("Every number over time", .explore)])
+                group("Advanced", [("Automations", .automations), ("Siri and Shortcuts", .siri), ("Send data to Shortcuts", .shortcuts), ("Battery saving", .power),
+                                   ("AI coach with your own key", .coach), ("What the numbers can't do", .limitations), ("Test centre", .testCentre)])
+                PLCard { PLLinkRow(title: "About and credits") { state.sheet = .about } }
+            }
+            .padding(.horizontal, PL.pagePadding)
+            .padding(.vertical, 8)
+        }
+        .scrollIndicators(.hidden)
+        .navigationTitle(Text(verbatim: "More tools"))
     }
 
-    private func rowLabel(_ title: String) -> some View {
-        HStack {
-            Text(verbatim: title).font(PL.font(15)).foregroundStyle(PL.ink)
-            Spacer()
-            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(PL.mute)
+    private func group(_ title: String, _ rows: [(title: String, route: PLRoute)]) -> some View {
+        PLCard(title: title) {
+            ForEach(rows, id: \.title) { row in PLLinkRow(title: row.title) { state.open(row.route) } }
         }
-        .frame(minHeight: 36)
-        .contentShape(Rectangle())
+    }
+}
+
+/// A line that opens another screen.
+struct PLLinkRow: View {
+    let title: String
+    var value = ""
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack {
+                Text(verbatim: title).font(PL.font(15)).foregroundStyle(PL.ink)
+                Spacer()
+                if !value.isEmpty { Text(verbatim: value).font(PL.font(13)).foregroundStyle(PL.mute) }
+                Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(PL.mute)
+            }
+            .frame(minHeight: 40)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
