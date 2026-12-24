@@ -36,7 +36,18 @@ struct PLPage<Trailing: View, Content: View>: View {
                 .padding(.top, 4)
                 .padding(.bottom, 24)
                 .id("top")
+                #if DEBUG
+                Color.clear.frame(height: 1).id("end")
+                #endif
             }
+            #if DEBUG
+            // `--pl-end` shows the bottom of each page, for simulator screenshots.
+            .task {
+                guard CommandLine.arguments.contains("--pl-end") else { return }
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                proxy.scrollTo("end", anchor: .bottom)
+            }
+            #endif
             .scrollIndicators(.hidden)
             .refreshable { await refresh?() }
             .onChange(of: state.scrollTop) { _, _ in withAnimation { proxy.scrollTo("top", anchor: .top) } }

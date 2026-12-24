@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandAnalytics
 import StrandDesign
 import WhoopStore
 
@@ -34,6 +35,7 @@ struct PLTodayView: View {
                             bands: workouts.map { .init(from: $0.startTs, to: $0.endTs, color: PL.strain, opacity: 0.22) })
                 PLAxis(labels: ["00:00", "12:00", "24:00"])
             }
+            if state.dayOffset == 0 { PLStressCard() }
             ForEach(workouts, id: \.startTs) { PLWorkoutRow(row: $0) }
             HStack(alignment: .top, spacing: PL.gap) {
                 PLBigCard(title: "Steps", value: metric?.steps.map { PLFormat.int(Double($0)) } ?? "–")
@@ -81,6 +83,53 @@ struct PLTodayView: View {
         heart = buckets.map { ($0.ts, $0.bpm) }
         peak = buckets.map { Int($0.maxBpm.rounded()) }.max()
     }
+}
+
+/// Stress through today, half hour by half hour. Opens the full stress screen.
+struct PLStressCard: View {
+    @EnvironmentObject private var state: PLState
+    @EnvironmentObject private var repo: Repository
+    @State private var points: [DaytimeStress.HourPoint] = []
+
+    var body: some View {
+        let last = points.last { $0.level != nil }
+        Button { state.open(.stress) } label: {
+            PLCard(title: "Stress today", value: last.map { "\(Self.word($0.level ?? 0)) at \(PLFormat.time($0.startTs))" } ?? "") {
+                if last == nil {
+                    Text(verbatim: "Fills in through the day while you wear the strap.").plSmall()
+                } else {
+                    Canvas { ctx, size in
+                        let start = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
+                        let width = size.width / 48
+                        for p in points {
+                            guard let level = p.level else { continue }
+                            let x = size.width * CGFloat((Double(p.startTs) - start) / 86_400)
+                            let height = max(4, size.height * CGFloat(min(3, level) / 3))
+                            let bar = CGRect(x: x, y: size.height - height, width: max(1, width - 1.5), height: height)
+                            ctx.fill(Path(roundedRect: bar, cornerRadius: 2), with: .color(Self.color(level)))
+                        }
+                    }
+                    .frame(height: 60)
+                    .accessibilityHidden(true)
+                    PLAxis(labels: ["00:00", "12:00", "24:00"])
+                    PLLegend(items: [(PL.mint, "Low"), (PL.warn, "Medium"), (PL.bad, "High")])
+                    Text(verbatim: "Gaps are sleep, movement or too few readings.").plSmall()
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .task(id: repo.refreshSeq) {
+            let today = await StressDayCurve.today(repo: repo, personalBaseline: PuffinExperiment.stressPersonalBaselineEnabled)
+            guard !Task.isCancelled, let today else { return }
+            points = today.result.timeline
+        }
+    }
+
+    /// The engine's 0 to 3 scale: high starts at its own high-band floor.
+    private static func word(_ level: Double) -> String { level >= DaytimeStress.highBandFloor ? "High" : level >= 1 ? "Medium" : "Low" }
+    private static func color(_ level: Double) -> Color { level >= DaytimeStress.highBandFloor ? PL.bad : level >= 1 ? PL.warn : PL.mint }
 }
 
 /// Shown only while the strap isn't connected, so a missing number has an explanation and a way out.

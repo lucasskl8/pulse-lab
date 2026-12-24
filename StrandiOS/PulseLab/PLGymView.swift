@@ -299,7 +299,7 @@ private struct PLLiftView: View {
         guard let i = items.firstIndex(where: { $0.id == item.id }) else { return }
         change(&items[i])
         let (saved, id) = (items, item.programId)
-        Task { if let store = await repo.storeHandle() { try? await store.replaceLiftProgramItems(programId: id, items: saved) } }
+        Task { if let store = await repo.storeHandle() { _ = try? await store.replaceLiftProgramItems(programId: id, items: saved) } }
     }
 
     private func name(_ slot: LiftSlot, _ engine: LiftSessionEngine) -> String {

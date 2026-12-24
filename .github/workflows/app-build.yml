@@ -139,7 +139,7 @@ jobs:
       - name: Screenshot every tab
         if: matrix.scheme == 'NOOPiOS'
         continue-on-error: true
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: |
           APP=$(xcodebuild -scheme NOOPiOS -configuration Debug -destination 'generic/platform=iOS Simulator' \
             -showBuildSettings -json 2>/dev/null \
@@ -156,8 +156,22 @@ jobs:
           sleep 45
           for tab in today sleep food ski gym trends lab; do
             xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab "$tab"
-            sleep 20
+            sleep 15
             xcrun simctl io "$UDID" screenshot "shots/$tab.png"
+            xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab "$tab" --pl-end
+            sleep 20
+            xcrun simctl io "$UDID" screenshot "shots/$tab-end.png"
+          done
+      # The same pictures, small, as text in the log: the log can be read where artifact downloads can't.
+      - name: Screenshots in the log
+        if: matrix.scheme == 'NOOPiOS'
+        continue-on-error: true
+        run: |
+          for f in shots/*.png; do
+            sips -s format jpeg -s formatOptions 70 --resampleWidth 520 "$f" --out "${f%.png}.jpg" >/dev/null
+            echo "SHOT-BEGIN $(basename "${f%.png}")"
+            base64 -b 1000 -i "${f%.png}.jpg"
+            echo "SHOT-END"
           done
       - name: Keep the screenshots
         if: always() && matrix.scheme == 'NOOPiOS'

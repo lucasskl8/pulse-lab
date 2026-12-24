@@ -2240,6 +2240,14 @@
     ],
     [
       "StrandiOS/PulseLab/PLTodayView.swift",
+      "Fills in through the day while you wear the strap."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Gaps are sleep, movement or too few readings."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
       "Packs your last 7 days into a short summary you paste into ChatGPT, Claude or Gemini. No API key, nothing is sent by itself."
     ],
     [
