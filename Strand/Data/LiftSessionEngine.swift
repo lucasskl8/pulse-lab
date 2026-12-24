@@ -459,6 +459,12 @@ struct LiftSessionEngine: Equatable {
         stageStartedAt = now
     }
 
+    /// Pulse Lab: give the running rest a new length from when it started (the user's chosen rest time).
+    mutating func setRestLength(_ seconds: Int) {
+        guard case .resting(let slot, _) = stage, seconds > 0 else { return }
+        stage = .resting(slot, endsAt: stageStartedAt + seconds)
+    }
+
     mutating func undo() {
         guard let previous = history.popLast() else { return }
         plan = previous.plan
