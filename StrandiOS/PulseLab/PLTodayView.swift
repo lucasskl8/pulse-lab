@@ -234,11 +234,10 @@ struct PLBPMCard: View {
                         Text(verbatim: "Z\(z)").font(PL.fixed(13, .bold))
                         Text(verbatim: PL.zones[z - 1].name).font(PL.fixed(11)).lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    .foregroundStyle(PL.onMint)
+                    .foregroundStyle(zone == z ? PL.onMint : PL.note)
                     .padding(.vertical, 6).padding(.horizontal, 2)
                     .frame(maxWidth: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(PL.zones[z - 1].color))
-                    .opacity(zone == z ? 1 : 0.28)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(PL.zones[z - 1].color.opacity(zone == z ? 1 : 0.28)))
                 }
             }
             .accessibilityHidden(true)

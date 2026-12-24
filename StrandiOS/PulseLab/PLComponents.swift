@@ -58,6 +58,8 @@ struct PLPage<Trailing: View, Content: View>: View {
             }
         }
         .background(PLGrid())
+        // Keeps scrolled cards from running through the clock and battery.
+        .overlay(alignment: .top) { Color.clear.frame(height: 0).background(PL.bg.ignoresSafeArea(edges: .top)) }
         .toolbar(.hidden, for: .navigationBar)
     }
 }
