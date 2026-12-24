@@ -62,9 +62,14 @@ struct MealFood: Equatable, Identifiable {
                 return w.hasPrefix(query) ? 1 : 0
             }.max() ?? 0
         }
-        return all.map { ($0, score($0)) }.filter { $0.1 > 0 }
-            .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.name.count < $1.0.name.count }
-            .prefix(limit).map(\.0)
+        let scored: [(food: MealFood, score: Int)] = all.map { (food: $0, score: score($0)) }
+        let hits = scored.filter { $0.score > 0 }
+        // Best match first; between equals, the shorter and so plainer name.
+        let ranked = hits.sorted { a, b in
+            if a.score != b.score { return a.score > b.score }
+            return a.food.name.count < b.food.name.count
+        }
+        return ranked.prefix(limit).map { $0.food }
     }
 
     private static func fold(_ s: String) -> String {
@@ -119,7 +124,7 @@ struct MealFood: Equatable, Identifiable {
         .init("Olives", 145, 1, 3.8, 15.3, grams: 30, labels: ["olive"]),
         .init("Peas", 84, 5.4, 15.6, 0.2, grams: 100, labels: ["pea"], words: ["petits pois"]),
         .init("Peppers", 31, 1, 6, 0.3, grams: 80, labels: ["pepper_veggie", "bell_pepper"], words: ["poivron", "bell pepper"]),
-        .init("Potatoes, boiled", 87, 1.9, 20, 0.1, grams: 200, labels: ["potato"], words: ["potato", "pomme de terre", "pommes de terre"]),
+        .init("Potatoes, boiled", 87, 1.9, 20, 0.1, grams: 200, labels: ["potato"], words: ["potatoes", "potato", "pomme de terre", "pommes de terre"]),
         .init("Mashed potatoes", 113, 1.9, 16.9, 4.2, grams: 200, labels: ["mashed_potato"], words: ["purée"]),
         .init("Sweet potato", 90, 2, 20.7, 0.2, grams: 180, labels: ["sweet_potato", "yam"], words: ["patate douce"]),
         .init("Spinach, cooked", 23, 3, 3.8, 0.3, grams: 100, labels: ["spinach"], words: ["épinard"]),
