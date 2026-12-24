@@ -272,6 +272,8 @@ targets:
           # matching Android's foreground-service capture. Required by GpsWorkoutRecorder's
           # allowsBackgroundLocationUpdates; without this mode iOS crashes when background updates start.
           - location
+          # Pulse Lab: ghost run pace beeps while the screen is off during a GPS workout.
+          - audio
           # #510: the scheduled debug auto-export submits a BGAppRefreshTaskRequest so iOS can wake the
           # backgrounded app near the user's chosen time to write the overnight strap-log drop. BGAppRefresh
           # needs the "fetch" background mode; the task id below must also be permitted (and registered at
@@ -305,6 +307,8 @@ targets:
         NSHealthUpdateUsageDescription: "NOOP writes the metrics it computes from your strap back into Apple Health, on-device and only when you allow it."
         NSMotionUsageDescription: "NOOP reads your iPhone's step count for a walking or running workout to show steps in the activity summary. It stays on your device. Nothing leaves it."
         # Pulse Lab: AlarmKit phone wake alarm (iOS 26+), set from the Alarms screen.
+        # Pulse Lab: barcode scanning in the nutrition log.
+        NSCameraUsageDescription: "Pulse Lab uses the camera to scan food barcodes. Nothing is recorded or saved."
         NSAlarmKitUsageDescription: "Pulse Lab sets your wake-up alarm so it rings even when your phone is on silent."
         # K4: Coach voice input. Speech is transcribed ON-DEVICE ONLY (requiresOnDeviceRecognition);
         # the mic button is disabled where the locale doesn't support that, never falls back to
@@ -330,8 +334,9 @@ targets:
         OURA_REDIRECT_URI: $(OURA_REDIRECT_URI)
         # Registers the noop:// URL scheme so ASWebAuthenticationSession's OAuth redirect
         # (noop://oura/callback) reaches OuraOAuthProvider instead of bouncing off the OS.
+        # Pulse Lab: pulselab://plan coach links.
         CFBundleURLTypes:
-          - CFBundleURLSchemes: [noop]
+          - CFBundleURLSchemes: [noop, pulselab]
     entitlements:
       path: StrandiOS/Resources/NOOP.entitlements
       properties:
