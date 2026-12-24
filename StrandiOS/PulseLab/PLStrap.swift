@@ -64,9 +64,9 @@ struct PLStrapStatus {
         if age < 60 { return "just now" }
         if age < 3600 { return "\(age / 60) min ago" }
         let date = Date(timeIntervalSince1970: TimeInterval(ts))
-        if Calendar.current.isDateInToday(date) { return "today at \(PL.time(ts))" }
-        if Calendar.current.isDateInYesterday(date) { return "yesterday at \(PL.time(ts))" }
-        return "\(PL.date(date, "d MMM")) at \(PL.time(ts))"
+        if Calendar.current.isDateInToday(date) { return "today at \(PLFormat.time(ts))" }
+        if Calendar.current.isDateInYesterday(date) { return "yesterday at \(PLFormat.time(ts))" }
+        return "\(PLFormat.date(date, "d MMM")) at \(PLFormat.time(ts))"
     }
 }
 
