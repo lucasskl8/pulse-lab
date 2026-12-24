@@ -334,8 +334,9 @@ targets:
         OURA_REDIRECT_URI: $(OURA_REDIRECT_URI)
         # Registers the noop:// URL scheme so ASWebAuthenticationSession's OAuth redirect
         # (noop://oura/callback) reaches OuraOAuthProvider instead of bouncing off the OS.
+        # Pulse Lab: pulselab://plan coach links.
         CFBundleURLTypes:
-          - CFBundleURLSchemes: [noop]
+          - CFBundleURLSchemes: [noop, pulselab]
     entitlements:
       path: StrandiOS/Resources/NOOP.entitlements
       properties:

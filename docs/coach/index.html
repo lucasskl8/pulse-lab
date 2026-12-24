@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Lab coach plan</title>
+<style>
+  :root { color-scheme: light dark; --accent: #2E92B4; }
+  body { font: 16px/1.4 -apple-system, system-ui, sans-serif; margin: 0 auto; max-width: 760px; padding: 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 18px; opacity: .7; }
+  input, textarea { font: inherit; padding: 8px; border: 1px solid #8884; border-radius: 8px; width: 100%; box-sizing: border-box; background: transparent; color: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; opacity: .6; padding: 4px; }
+  td { padding: 3px 4px; vertical-align: top; }
+  td.num input { width: 64px; }
+  button, a.btn { font: inherit; border: 0; border-radius: 10px; padding: 10px 16px; background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button.x { background: transparent; color: inherit; opacity: .5; padding: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  #link { word-break: break-all; font-size: 13px; opacity: .8; }
+  .hidden { display: none; }
+  @media (max-width: 600px) { td.note { display: none; } th.note { display: none; } }
+</style>
+</head>
+<body>
+<section id="editor">
+  <h1>Workout plan for Pulse Lab</h1>
+  <p class="sub">Fill in the plan, create the link, and send it. The plan travels inside the link: nothing is stored online.</p>
+  <label>Plan name <input id="name" placeholder="Push day"></label>
+  <table>
+    <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>kg</th><th>Rest s</th><th class="note">Note</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="row">
+    <button class="ghost" id="add">Add exercise</button>
+    <button id="make">Create link</button>
+  </div>
+  <div id="out" class="hidden">
+    <div class="row"><button id="share">Share</button><button class="ghost" id="copy">Copy link</button></div>
+    <p id="link"></p>
+  </div>
+</section>
+
+<section id="viewer" class="hidden">
+  <h1 id="vname"></h1>
+  <p class="sub">A workout plan for Pulse Lab.</p>
+  <table><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>kg</th><th>Rest</th></tr></thead><tbody id="vrows"></tbody></table>
+  <div class="row"><a class="btn" id="open">Open in Pulse Lab</a><button class="ghost" id="edit">Edit a copy</button></div>
+  <p class="sub">Tap Open in Pulse Lab on the iPhone that has the app. It shows the plan first and saves it only when you tap Import.</p>
+</section>
+
+<script>
+const cols = ["exercise", "sets", "reps", "weight_kg", "rest_sec", "note"];
+const $ = id => document.getElementById(id);
+
+function addRow(v = {}) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td><input data-k="exercise" placeholder="Bench press"></td>
+    <td class="num"><input data-k="sets" inputmode="numeric" placeholder="4"></td>
+    <td class="num"><input data-k="reps" inputmode="numeric" placeholder="8"></td>
+    <td class="num"><input data-k="weight_kg" inputmode="decimal" placeholder="60"></td>
+    <td class="num"><input data-k="rest_sec" inputmode="numeric" placeholder="90"></td>
+    <td class="note"><input data-k="note" placeholder="Slow on the way down"></td>
+    <td><button class="x" title="Remove">✕</button></td>`;
+  tr.querySelectorAll("input").forEach(i => { i.value = v[i.dataset.k] ?? ""; });
+  tr.querySelector("button").onclick = () => tr.remove();
+  $("rows").appendChild(tr);
+}
+
+function csvCell(s) { s = String(s ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+
+function toCSV(name, rows) {
+  const lines = [["program", ...cols].join(",")];
+  rows.forEach(r => lines.push([name, ...cols.map(c => r[c])].map(csvCell).join(",")));
+  return lines.join("\n") + "\n";
+}
+
+function parseCSV(text) {
+  const out = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n") { row.push(cell); out.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); out.push(row); }
+  const head = out.shift() || [];
+  return out.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+
+const b64url = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64url = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
+
+function readRows() {
+  return [...$("rows").querySelectorAll("tr")].map(tr =>
+    Object.fromEntries([...tr.querySelectorAll("input")].map(i => [i.dataset.k, i.value.trim()]))).filter(r => r.exercise);
+}
+
+$("add").onclick = () => addRow();
+$("make").onclick = () => {
+  const rows = readRows();
+  if (!rows.length) { alert("Add at least one exercise."); return; }
+  const link = location.origin + location.pathname + "#" + b64url(toCSV($("name").value.trim() || "Coach plan", rows));
+  $("link").textContent = link;
+  $("out").classList.remove("hidden");
+  $("copy").onclick = () => navigator.clipboard.writeText(link);
+  $("share").onclick = () => navigator.share ? navigator.share({ title: "Workout plan", url: link }) : navigator.clipboard.writeText(link);
+};
+
+function showPlan(d) {
+  let rows;
+  try { rows = parseCSV(unb64url(d)); } catch { return false; }
+  if (!rows.length) return false;
+  $("editor").classList.add("hidden");
+  $("viewer").classList.remove("hidden");
+  $("vname").textContent = rows[0].program || "Workout plan";
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    [r.exercise, r.sets, r.reps, r.weight_kg, r.rest_sec ? r.rest_sec + " s" : ""].forEach(v => {
+      const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+    });
+    $("vrows").appendChild(tr);
+  });
+  $("open").href = "pulselab://plan?d=" + d;
+  $("edit").onclick = () => {
+    $("viewer").classList.add("hidden"); $("editor").classList.remove("hidden");
+    $("name").value = rows[0].program || ""; $("rows").innerHTML = ""; rows.forEach(addRow);
+    history.replaceState(null, "", location.pathname);
+  };
+  return true;
+}
+
+const hash = location.hash.slice(1);
+if (!(hash && showPlan(hash))) { addRow(); addRow(); addRow(); }
+</script>
+</body>
+</html>
