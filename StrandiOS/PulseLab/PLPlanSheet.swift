@@ -16,6 +16,7 @@ struct PLPlanSheet: View {
     @State private var known: [LiftExerciseRow] = []
     @State private var editing: String?
     @State private var picking = false
+    @State private var creating = false
     @State private var loaded = false
     @State private var saving = false
     @State private var confirmDelete = false
@@ -38,6 +39,7 @@ struct PLPlanSheet: View {
             }
             ForEach(items, id: \.id) { row($0) }
             Button { picking = true } label: { Text(verbatim: items.isEmpty ? "Pick exercises" : "Add exercises") }.buttonStyle(.plGhost)
+            Button { creating = true } label: { Text(verbatim: "Create your own exercise") }.buttonStyle(.plGhost)
             if let problem { Text(verbatim: problem).font(PL.font(13)).foregroundStyle(PL.warn) }
             Button { Task { await save() } } label: { Text(verbatim: "Save plan") }.buttonStyle(.plMint).disabled(items.isEmpty || saving)
             if program != nil {
@@ -49,7 +51,8 @@ struct PLPlanSheet: View {
         }
         .interactiveDismissDisabled(program == nil && !items.isEmpty)
         .task { await load() }
-        .sheet(isPresented: $picking) { PLExercisePicker(known: known, already: Set(items.map(\.exercise))) { add($0) } }
+        .sheet(isPresented: $picking) { PLExercisePicker(known: known, already: Set(items.map(\.exercise))) { names in Task { await reloadKnown(); add(names) } } }
+        .sheet(isPresented: $creating) { PLOwnExerciseSheet { name in Task { await reloadKnown(); add([name]) } } }
     }
 
     // MARK: One exercise
@@ -118,6 +121,11 @@ struct PLPlanSheet: View {
 
     // MARK: Store
 
+    private func reloadKnown() async {
+        guard let store = await repo.storeHandle(), let rows = try? await store.liftExercises(deviceId: repo.deviceId) else { return }
+        known = rows
+    }
+
     private func load() async {
         guard !loaded, let store = await repo.storeHandle() else { return }
         loaded = true
@@ -173,7 +181,7 @@ struct PLTargets: View {
     let change: ((inout LiftProgramItemRow) -> Void) -> Void
 
     static func text(sets: Int?, low: Int?, high: Int?, kg: Double?) -> String {
-        let range = [low, high].compactMap { $0 }
+        let range = [low, high].compactMap { $0 }.filter { $0 > 0 }
         let reps = range.count == 2 && range[0] == range[1] ? "\(range[0])" : range.map(String.init).joined(separator: "–")
         return "\(sets ?? 1)" + (reps.isEmpty ? " sets" : " × \(reps)") + (kg.flatMap { $0 > 0 ? " · \($0.formatted()) kg" : nil } ?? "")
     }
@@ -215,6 +223,7 @@ struct PLExercisePicker: View {
     @State private var query = ""
     @State private var filter = "All"
     @State private var chosen: [String] = []
+    @State private var creating = false
 
     private var typed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -232,7 +241,7 @@ struct PLExercisePicker: View {
 
     var body: some View {
         PLSheetPage(title: "Pick exercises") {
-            TextField(text: $query, prompt: Text(verbatim: "Search, or type your own").foregroundStyle(PL.mute)) { Text(verbatim: "Exercise") }
+            TextField(text: $query, prompt: Text(verbatim: "Search").foregroundStyle(PL.mute)) { Text(verbatim: "Exercise") }
                 .font(PL.font(16)).foregroundStyle(PL.ink).autocorrectionDisabled().padding(12)
                 .background(RoundedRectangle(cornerRadius: 12).fill(PL.card2))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(PL.lineStrong))
@@ -243,12 +252,19 @@ struct PLExercisePicker: View {
                         .accessibilityAddTraits(filter == f ? .isSelected : [])
                 }
             }
-            if !typed.isEmpty, !names.contains(where: { $0.caseInsensitiveCompare(typed) == .orderedSame }) {
-                Button { toggle(typed); query = "" } label: { Text(verbatim: "Add “\(typed)” as your own") }.buttonStyle(.plGhost)
+            Button { creating = true } label: {
+                Label { Text(verbatim: typed.isEmpty || !names.isEmpty ? "Create your own exercise" : "Create “\(typed)”") } icon: { Image(systemName: "plus") }
             }
+            .buttonStyle(.plGhost)
             // Own names just typed aren't in any list yet, so they are shown on their own.
             ForEach(chosen.filter { !names.contains($0) }, id: \.self) { line($0) }
             LazyVStack(spacing: 8) { ForEach(names, id: \.self) { line($0) } }
+        }
+        .sheet(isPresented: $creating) {
+            PLOwnExerciseSheet(name: names.isEmpty ? typed : "") { name in
+                if !chosen.contains(name) { chosen.append(name) }
+                query = ""
+            }
         }
         .safeAreaInset(edge: .bottom) {
             if !chosen.isEmpty {
@@ -279,5 +295,64 @@ struct PLExercisePicker: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Names an exercise of the wearer's own and says what it works, then keeps it for every later plan.
+struct PLOwnExerciseSheet: View {
+    @State var name = ""
+    let onAdd: (String) -> Void
+
+    @EnvironmentObject private var repo: Repository
+    @Environment(\.dismiss) private var dismiss
+    @State private var muscle: LiftMuscle?
+    @State private var problem: String?
+
+    private var typed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private static let muscles: [(title: String, muscle: LiftMuscle)] = [
+        ("Chest", .chest), ("Back", .lats), ("Shoulders", .sideDelts), ("Biceps", .biceps), ("Triceps", .triceps),
+        ("Quads", .quads), ("Hamstrings", .hamstrings), ("Glutes", .glutes), ("Calves", .calves), ("Abs", .abs),
+    ]
+
+    var body: some View {
+        PLSheetPage(title: "Your own exercise") {
+            TextField(text: $name, prompt: Text(verbatim: "Name, for example Sled push").foregroundStyle(PL.mute)) { Text(verbatim: "Exercise name") }
+                .font(PL.font(16)).foregroundStyle(PL.ink).autocorrectionDisabled().padding(12)
+                .background(RoundedRectangle(cornerRadius: 12).fill(PL.card2))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(PL.lineStrong))
+            Text(verbatim: "Main muscle, if you want it counted in your training per muscle.").plNote()
+            PLFlow(spacing: 6) {
+                ForEach(Self.muscles, id: \.title) { m in
+                    Button { muscle = muscle == m.muscle ? nil : m.muscle } label: { Text(verbatim: m.title) }
+                        .buttonStyle(PLButtonStyle(kind: muscle == m.muscle ? .mint : .ghost, full: false, height: 36))
+                        .accessibilityAddTraits(muscle == m.muscle ? .isSelected : [])
+                }
+            }
+            if let problem { Text(verbatim: problem).font(PL.font(13)).foregroundStyle(PL.warn) }
+            Button { Task { await add() } } label: { Text(verbatim: "Add exercise") }.buttonStyle(.plMint).disabled(typed.isEmpty)
+        }
+    }
+
+    private func add() async {
+        guard !typed.isEmpty else { return }
+        // A classic keeps its own spelling and muscles.
+        if let classic = PLExercise.all.first(where: { $0.name.caseInsensitiveCompare(typed) == .orderedSame }) {
+            onAdd(classic.name)
+            dismiss()
+            return
+        }
+        guard let store = await repo.storeHandle() else { problem = "The exercise could not be saved. Try again."; return }
+        do {
+            let known = try await store.liftExercises(deviceId: repo.deviceId)
+            let same = known.first { $0.name.caseInsensitiveCompare(typed) == .orderedSame }
+            let kept = same?.name ?? typed
+            try await LiftExerciseVocabulary.remember(kept, primary: muscle ?? same?.primaryMuscle, secondaries: same?.secondaryMuscles ?? [],
+                                                      known: known, deviceId: repo.deviceId, in: store)
+            onAdd(kept)
+            dismiss()
+        } catch {
+            problem = "The exercise could not be saved. Try again."
+        }
     }
 }

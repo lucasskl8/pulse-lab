@@ -10,6 +10,8 @@ struct FoodItem: Codable, Hashable, Identifiable {
     var barcode: String?
     /// Where the values came from ("Open Food Facts", "Manual").
     var source: String
+    /// Grams in the whole pack, when the label data has it.
+    var packGrams: Double? = nil
 
     var id: String { (barcode ?? "") + "|" + name.lowercased() }
 }
@@ -97,12 +99,13 @@ final class NutritionStore: ObservableObject {
 
 /// Open Food Facts lookups (free, open database, ODbL). Called only when the user searches or scans.
 enum OpenFoodFacts {
-    private static let fields = "code,product_name,brands,nutriments"
+    private static let fields = "code,product_name,brands,nutriments,product_quantity"
 
     private struct Product: Decodable {
         let code: String?
         let product_name: String?
         let brands: String?
+        let product_quantity: FlexibleNumber?
         let nutriments: [String: FlexibleNumber]?
     }
     private struct SearchResponse: Decodable { let products: [Product] }
@@ -134,7 +137,8 @@ enum OpenFoodFacts {
                         proteinPer100: n["proteins_100g"]?.value ?? 0,
                         carbsPer100: n["carbohydrates_100g"]?.value ?? 0,
                         fatPer100: n["fat_100g"]?.value ?? 0,
-                        barcode: p.code, source: "Open Food Facts")
+                        barcode: p.code, source: "Open Food Facts",
+                        packGrams: p.product_quantity?.value.flatMap { $0 > 0 ? $0 : nil })
     }
 
     static func search(_ text: String) async throws -> [FoodItem] {

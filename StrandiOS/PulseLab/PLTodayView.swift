@@ -3,7 +3,7 @@ import StrandAnalytics
 import StrandDesign
 import WhoopStore
 
-/// Today: the three rings, a live heart rate check, the AI export, and the day's numbers.
+/// Today: the three rings, the strap, the day's numbers, then the live heart rate check and the AI export.
 struct PLTodayView: View {
     @EnvironmentObject private var state: PLState
     @EnvironmentObject private var repo: Repository
@@ -19,8 +19,6 @@ struct PLTodayView: View {
         } content: {
             rings(metric)
             if state.dayOffset == 0 { PLStrapRow() }
-            if state.dayOffset == 0 { PLBPMCard() }
-            aiCard.id("guide-ai")
             HStack(alignment: .top, spacing: PL.gap) {
                 PLBigCard(title: "HRV", value: metric?.avgHrv.map { PLFormat.int($0) } ?? "–", unit: "ms",
                           detail: delta(metric?.avgHrv, week.compactMap(\.avgHrv)).text,
@@ -42,6 +40,8 @@ struct PLTodayView: View {
                 PLBigCard(title: "Breathing", value: metric?.respRateBpm.map { PLFormat.one($0) } ?? "–", unit: "/min")
             }
             .fixedSize(horizontal: false, vertical: true)
+            if state.dayOffset == 0 { PLBPMCard() }
+            aiCard.id("guide-ai")
         }
         .task(id: "\(state.dayKey)-\(repo.refreshSeq)") { await loadHeart() }
     }

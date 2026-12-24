@@ -1860,7 +1860,7 @@
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
-      "Grams"
+      "How much of the pack did you eat?"
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
@@ -1873,6 +1873,10 @@
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
       "Matches an average \\(perWeek < 0 ? \"deficit\" : \"surplus\") of about \\(PLFormat.int((abs(perWeek) * 7700 / 7 / 10).rounded() * 10)) kcal a day. Weigh-ins come from Apple Health."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Pick a part, or type the grams."
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
@@ -1912,6 +1916,10 @@
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
+      "The pack size isn't in the food database. Type it from the label, or just type what you ate."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
       "Type a food"
     ],
     [
@@ -1940,6 +1948,10 @@
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
+      "\\(title), grams"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
       "· P \\(Int(p.rounded())) C \\(Int(c.rounded())) F \\(Int(f.rounded())) g · approximate"
     ],
     [
@@ -1956,7 +1968,15 @@
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
+      "Add an exercise"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
       "Add exercises"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Add exercises or edit"
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
@@ -2096,11 +2116,15 @@
     ],
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",
-      "Add “\\(typed)” as your own"
+      "Already in this plan"
     ],
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",
-      "Already in this plan"
+      "Create your own exercise"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Create “\\(typed)”"
     ],
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",
@@ -2109,6 +2133,18 @@
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",
       "Delete this plan? Workouts you already logged stay."
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Exercise name"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Main muscle, if you want it counted in your training per muscle."
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Name, for example Sled push"
     ],
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",
@@ -2125,10 +2161,6 @@
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",
       "Save plan"
-    ],
-    [
-      "StrandiOS/PulseLab/PLPlanSheet.swift",
-      "Search, or type your own"
     ],
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",

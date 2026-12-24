@@ -723,17 +723,19 @@ struct StressView: View {
 
     // MARK: Empty state
 
+    /// Nights still needed: the score compares one night's resting heart rate and HRV with an earlier one.
+    private var daysLeft: Int {
+        repo.days.contains { $0.restingHr != nil || $0.avgHrv != nil } ? 1 : 2
+    }
+
     /// Too few nights for the daily score. Today's own timeline needs no history, so it still shows.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
             if let daytime, !daytime.scored.isEmpty {
                 daytimeSection(daytime)
             }
-            ComingSoon(what: "Your daily stress score compares last night's heart rate and HRV with your earlier nights, so it needs two nights with the strap. Nothing to import.")
-            Text("Already have a backup from NOOP or Pulse Lab? Restore it in Settings to bring your earlier nights back. It replaces what is in the app now.")
-                .font(StrandFont.subhead)
-                .foregroundStyle(StrandPalette.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            ComingSoon(what: daysLeft == 1 ? "1 day left until your stress score. Wear the strap tonight."
+                                           : "2 days left until your stress score. Wear the strap each night.")
         }
     }
 }

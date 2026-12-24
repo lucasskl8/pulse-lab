@@ -538,7 +538,8 @@ private struct PLBarcodeSheet: View {
     let date: Date
     @Environment(\.dismiss) private var dismiss
     @State private var found: FoodItem?
-    @State private var grams = "100"
+    @State private var grams = ""
+    @State private var pack = ""
     @State private var message = "Point the camera at the barcode…"
     @State private var busy = false
 
@@ -553,14 +554,27 @@ private struct PLBarcodeSheet: View {
                                 .plSmall()
                         }
                         Spacer(minLength: 8)
-                        TextField(text: $grams) { Text(verbatim: "Grams") }.keyboardType(.numberPad).multilineTextAlignment(.trailing)
-                            .font(PL.mono(15)).foregroundStyle(PL.ink).frame(width: 60)
-                        Text(verbatim: "g").font(PL.font(15)).foregroundStyle(PL.mute)
                     }
                 }
+                Text(verbatim: "How much of the pack did you eat?").font(PL.font(15, .bold)).foregroundStyle(PL.ink)
+                HStack(spacing: 6) {
+                    ForEach(Self.portions, id: \.name) { portion in
+                        let amount = packGrams.map { Self.text($0 * portion.share) }
+                        Button { if let amount { grams = amount } } label: { Text(verbatim: portion.name) }
+                            .buttonStyle(PLButtonStyle(kind: amount != nil && amount == grams ? .mint : .ghost, height: 42))
+                            .accessibilityLabel(Text(verbatim: portion.spoken))
+                            .accessibilityAddTraits(amount != nil && amount == grams ? .isSelected : [])
+                    }
+                }
+                .disabled(packGrams == nil)
+                .opacity(packGrams == nil ? 0.45 : 1)
+                gramsField("Whole pack", $pack)
+                gramsField("You ate", $grams)
+                Text(verbatim: packGrams == nil ? "The pack size isn't in the food database. Type it from the label, or just type what you ate."
+                                                : eatenKcal(found).map { "\($0) kcal. Ate less? Type the grams." } ?? "Pick a part, or type the grams.").plSmall()
                 Button {
-                    if let g = Double(grams), g > 0 { NutritionStore.shared.add(found, grams: g, at: date); dismiss() }
-                } label: { Text(verbatim: "Add as \(PLMeal(date: date).rawValue)") }.buttonStyle(.plMint).disabled((Double(grams) ?? 0) <= 0)
+                    if let g = Self.number(grams), g > 0 { NutritionStore.shared.add(found, grams: g, at: date); dismiss() }
+                } label: { Text(verbatim: "Add as \(PLMeal(date: date).rawValue)") }.buttonStyle(.plMint).disabled((Self.number(grams) ?? 0) <= 0)
                 Button { self.found = nil; message = "Point the camera at the barcode…" } label: { Text(verbatim: "Scan another") }.buttonStyle(.plGhost)
             } else if !DataScannerViewController.isSupported {
                 Text(verbatim: "Barcode scanning isn't available on this iPhone. Type the food instead.").plNote()
@@ -572,13 +586,47 @@ private struct PLBarcodeSheet: View {
         }
     }
 
+    /// Parts of a pack that are easy to judge by eye.
+    private static let portions: [(name: String, share: Double, spoken: String)] = [
+        ("All", 1, "The whole pack"), ("3/4", 0.75, "Three quarters"), ("1/2", 0.5, "Half"), ("1/4", 0.25, "A quarter"), ("1/8", 0.125, "An eighth"),
+    ]
+
+    private var packGrams: Double? { Self.number(pack).flatMap { $0 > 0 ? $0 : nil } }
+
+    private static func number(_ text: String) -> Double? { Double(text.replacingOccurrences(of: ",", with: ".")) }
+    private static func text(_ grams: Double) -> String { String(Int(grams.rounded())) }
+
+    private func eatenKcal(_ food: FoodItem) -> String? {
+        Self.number(grams).flatMap { $0 > 0 ? PLFormat.int(food.kcalPer100 * $0 / 100) : nil }
+    }
+
+    private func gramsField(_ title: String, _ value: Binding<String>) -> some View {
+        PLInset {
+            HStack {
+                Text(verbatim: title).font(PL.font(15)).foregroundStyle(PL.ink)
+                Spacer(minLength: 8)
+                TextField(text: value, prompt: Text(verbatim: "0").foregroundStyle(PL.mute)) { Text(verbatim: "\(title), grams") }
+                    .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                    .font(PL.mono(15)).foregroundStyle(PL.ink).frame(width: 80)
+                Text(verbatim: "g").font(PL.font(15)).foregroundStyle(PL.mute)
+            }
+        }
+    }
+
+    /// Starts on the whole pack when its size is known, so one tap on a part is all that is left.
+    private func show(_ food: FoodItem) {
+        pack = food.packGrams.map(Self.text) ?? ""
+        grams = pack
+        found = food
+    }
+
     private func look(up code: String) async {
         guard !busy, found == nil else { return }
         busy = true
         defer { busy = false }
         message = "Looking up \(code)…"
         do {
-            if let item = try await OpenFoodFacts.product(barcode: code) { found = item } else { message = "Not in the open food database. Try typing the food instead." }
+            if let item = try await OpenFoodFacts.product(barcode: code) { show(item) } else { message = "Not in the open food database. Try typing the food instead." }
         } catch { message = "The food database could not be reached." }
     }
 }

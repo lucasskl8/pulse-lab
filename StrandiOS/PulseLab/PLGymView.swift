@@ -32,6 +32,8 @@ private struct PLLiftView: View {
     @State private var editing: String?
     @State private var creating = false
     @State private var revising = false
+    @State private var adding = false
+    @State private var known: [LiftExerciseRow] = []
     @State private var heard: String?
 
     private var program: LiftProgramRow? { programs.first { $0.id == programId } ?? programs.first }
@@ -51,6 +53,9 @@ private struct PLLiftView: View {
             .task(id: program?.id) { await loadItems() }
             .onChange(of: state.sheet) { _, sheet in if sheet == nil { Task { await load() } } }
             .sheet(isPresented: $creating) { PLPlanSheet(program: nil) { await saved($0) } }
+            .sheet(isPresented: $adding) {
+                PLExercisePicker(known: known, already: Set(session.engine?.plan.map(\.exercise) ?? [])) { names in Task { await addToWorkout(names) } }
+            }
             .sheet(isPresented: $revising) { PLPlanSheet(program: program) { await saved($0) } }
     }
 
@@ -240,11 +245,16 @@ private struct PLLiftView: View {
             }
             if let engine = session.engine {
                 ForEach(engine.plan.indices, id: \.self) { planLine($0, engine) }
+                if engine.stage != .finished {
+                    Button { adding = true } label: { Text(verbatim: "Add an exercise") }.buttonStyle(.plGhost)
+                        .disabled(engine.plan.count >= LiftSessionEngine.maxExercises)
+                }
             } else if items.isEmpty {
                 Text(verbatim: programs.isEmpty ? "Pick from classic exercises, start from a ready-made plan, or open a link from your coach." : "This plan has no exercises yet.").plNote()
                 Button { makePlan() } label: { Text(verbatim: programs.isEmpty ? "New plan" : "Add exercises") }.buttonStyle(.plGhost)
             } else {
                 ForEach(items, id: \.id) { editLine($0) }
+                Button { revising = true } label: { Text(verbatim: "Add exercises or edit") }.buttonStyle(.plGhost)
             }
         }
     }
@@ -313,6 +323,18 @@ private struct PLLiftView: View {
         }
     }
 
+    /// Adds exercises to the running workout, three sets each. Saving the workout asks whether the plan keeps them.
+    private func addToWorkout(_ names: [String]) async {
+        if let store = await repo.storeHandle() { known = (try? await store.liftExercises(deviceId: repo.deviceId)) ?? known }
+        for name in names {
+            let own = known.first { $0.name == name }, classic = PLExercise.byName[name]
+            guard session.addExercise(name, primaryMuscle: own?.primaryMuscle ?? classic?.primary,
+                                      secondaryMuscles: own?.secondaryMuscles ?? classic?.secondary ?? []),
+                  let last = session.engine?.plan.indices.last else { return }
+            for _ in 0..<2 { session.addSet(toExercise: last) }
+        }
+    }
+
     /// Shows the plan just written; after a delete, whichever is left.
     private func saved(_ id: String?) async {
         if let id { programId = id }
@@ -322,6 +344,7 @@ private struct PLLiftView: View {
     private func load() async {
         guard let store = await repo.storeHandle() else { return }
         programs = ((try? await store.liftPrograms(deviceId: repo.deviceId)) ?? []).filter { !$0.archived }.sorted { $0.updatedAt > $1.updatedAt }
+        known = (try? await store.liftExercises(deviceId: repo.deviceId)) ?? known
         await loadItems()
     }
 

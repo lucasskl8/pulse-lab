@@ -114158,122 +114158,124 @@
         }
       }
     },
-    "Your daily stress score compares last night's heart rate and HRV with your earlier nights, so it needs two nights with the strap. Nothing to import.": {
+    "1 day left until your stress score. Wear the strap tonight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein täglicher Stresswert vergleicht Herzfrequenz und HRV der letzten Nacht mit früheren Nächten. Dafür braucht er zwei Nächte mit dem Band. Du musst nichts importieren."
+            "value": "Noch 1 Tag bis zu deinem Stresswert. Trage das Band heute Nacht."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu puntuación diaria de estrés compara la frecuencia cardíaca y la HRV de anoche con tus noches anteriores, así que necesita dos noches con la banda. No hay que importar nada."
+            "value": "Falta 1 día para tu puntuación de estrés. Lleva la banda esta noche."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre score de stress quotidien compare la fréquence cardiaque et la HRV de la nuit dernière à vos nuits précédentes. Il lui faut donc deux nuits avec le bracelet. Rien à importer."
+            "value": "Encore 1 jour avant votre score de stress. Portez le bracelet cette nuit."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo punteggio di stress giornaliero confronta frequenza cardiaca e HRV dell'ultima notte con le notti precedenti, quindi servono due notti con la band. Niente da importare."
+            "value": "Manca 1 giorno al tuo punteggio di stress. Indossa la band stanotte."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sua pontuação diária de stress compara a frequência cardíaca e a HRV da última noite com as noites anteriores, por isso precisa de duas noites com a bracelete. Não é preciso importar nada."
+            "value": "Falta 1 dia para a sua pontuação de stress. Use a bracelete esta noite."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дневная оценка стресса сравнивает пульс и HRV прошлой ночи с предыдущими ночами, поэтому нужны две ночи с браслетом. Импортировать ничего не нужно."
+            "value": "Остался 1 день до оценки стресса. Наденьте браслет на ночь."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每日压力评分会将昨晚的心率和 HRV 与之前的夜晚比较，因此需要佩戴手环两晚。无需导入任何数据。"
+            "value": "还需 1 天即可获得压力评分。今晚请佩戴手环。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每日壓力評分會將昨晚的心率和 HRV 與之前的夜晚比較，因此需要佩戴手環兩晚。無需匯入任何資料。"
+            "value": "還需 1 天即可取得壓力評分。今晚請佩戴手環。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dzienny wynik stresu porównuje tętno i HRV z ostatniej nocy z wcześniejszymi nocami, więc potrzebuje dwóch nocy z opaską. Niczego nie trzeba importować."
+            "value": "Jeszcze 1 dzień do wyniku stresu. Załóż opaskę na noc."
           }
         }
       }
     },
-    "Already have a backup from NOOP or Pulse Lab? Restore it in Settings to bring your earlier nights back. It replaces what is in the app now.": {
+    "2 days left until your stress score. Wear the strap each night.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hast du schon ein Backup aus NOOP oder Pulse Lab? Stelle es in den Einstellungen wieder her, um deine früheren Nächte zurückzuholen. Das ersetzt, was jetzt in der App ist."
+            "value": "Noch 2 Tage bis zu deinem Stresswert. Trage das Band jede Nacht."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Ya tienes una copia de seguridad de NOOP o Pulse Lab? Restáurala en Ajustes para recuperar tus noches anteriores. Sustituye lo que hay ahora en la app."
+            "value": "Faltan 2 días para tu puntuación de estrés. Lleva la banda cada noche."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez déjà une sauvegarde de NOOP ou Pulse Lab ? Restaurez-la dans les Réglages pour retrouver vos nuits précédentes. Elle remplace ce qui est dans l'app actuellement."
+            "value": "Encore 2 jours avant votre score de stress. Portez le bracelet chaque nuit."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai già un backup di NOOP o Pulse Lab? Ripristinalo nelle Impostazioni per recuperare le notti precedenti. Sostituisce ciò che c'è ora nell'app."
+            "value": "Mancano 2 giorni al tuo punteggio di stress. Indossa la band ogni notte."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Já tem uma cópia de segurança do NOOP ou do Pulse Lab? Restaure-a nas Definições para recuperar as noites anteriores. Substitui o que está agora na app."
+            "value": "Faltam 2 dias para a sua pontuação de stress. Use a bracelete todas as noites."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уже есть резервная копия из NOOP или Pulse Lab? Восстановите её в настройках, чтобы вернуть предыдущие ночи. Она заменит текущие данные в приложении."
+            "value": "Осталось 2 дня до оценки стресса. Надевайте браслет каждую ночь."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已有 NOOP 或 Pulse Lab 的备份？在设置中恢复它，即可找回之前的夜晚。这会替换应用中的当前数据。"
+            "value": "还需 2 天即可获得压力评分。请每晚佩戴手环。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已有 NOOP 或 Pulse Lab 的備份？在設定中還原它，即可找回之前的夜晚。這會取代應用程式中目前的資料。"
+            "value": "還需 2 天即可取得壓力評分。請每晚佩戴手環。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masz już kopię zapasową z NOOP lub Pulse Lab? Przywróć ją w Ustawieniach, aby odzyskać wcześniejsze noce. Zastąpi to, co jest teraz w aplikacji."
+            "value": "Jeszcze 2 dni do wyniku stresu. Zakładaj opaskę każdej nocy."
           }
         }
       }
     },
+
+
 
     "No supported apps found": {
       "localizations": {
