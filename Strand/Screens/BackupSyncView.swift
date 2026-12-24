@@ -209,7 +209,7 @@ struct BackupSyncView: View {
                 // active, a cancelled picker changed nothing — and the button the message points at is
                 // hidden, so alerting here would send the user chasing a control that isn't shown.
                 alertTitle = String(localized: "No folder selected")
-                alertMessage = String(localized: "NOOP didn't get a folder back from the picker. If the Open button won't do anything, tap \"Use NOOP's own folder\" below to back up inside NOOP instead — you can read those backups from the Files app.")
+                alertMessage = String(localized: "Pulse Lab didn't get a folder back from the picker. If the Open button won't do anything, tap \"Use Pulse Lab's own folder\" below to back up inside Pulse Lab instead — you can read those backups from the Files app.")
                 showAlert = true
             }
         }
@@ -222,8 +222,8 @@ struct BackupSyncView: View {
     private func useNoopFolder() {
         FolderBackup.useNoopFolder()
         folderLabel = FolderBackup.folderLabel()
-        alertTitle = String(localized: "Using NOOP's folder")
-        alertMessage = String(localized: "Backups will be saved inside NOOP. Open the Files app → On My iPhone → NOOP → Backups to see them, or drag that folder into iCloud Drive to read it on your Mac. To use a different folder later, tap Change folder.")
+        alertTitle = String(localized: "Using Pulse Lab's folder")
+        alertMessage = String(localized: "Backups will be saved inside Pulse Lab. Open the Files app → On My iPhone → Pulse Lab → Backups to see them, or drag that folder into iCloud Drive to read it on your Mac. To use a different folder later, tap Change folder.")
         showAlert = true
     }
     #endif
@@ -278,7 +278,7 @@ struct BackupSyncView: View {
                     // than leaving the user with a refusal and nowhere to go.
                     let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
                     alertTitle = String(localized: "Backup problem")
-                    alertMessage = String(localized: "\(name) is larger than the \(cap) NOOP restores without asking. You can still restore it from Settings → Backup & restore → Import, which will ask you to confirm.")
+                    alertMessage = String(localized: "\(name) is larger than the \(cap) Pulse Lab restores without asking. You can still restore it from Settings → Backup & restore → Import, which will ask you to confirm.")
                 case .cancelled, .exported, .exportedOversize:
                     alertTitle = String(localized: "Restore problem"); alertMessage = String(localized: "Couldn't restore that backup.")
                 }

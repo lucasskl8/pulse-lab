@@ -4,7 +4,8 @@
 # NOOP stays anonymous), so it isn't exercised on a device by the maintainer. This job
 # compiles both app targets on every relevant change so a shared-code change can't
 # silently break iOS (or regress macOS). It is anonymity-safe: CODE_SIGNING_ALLOWED=NO,
-# no secrets, no signing identity, no artifacts uploaded — it only checks that it builds.
+# no secrets, no signing identity, no app uploaded — it checks that it builds, and keeps simulator
+# screenshots filled with demo data.
 # (The shipped macOS .app is still produced and anonymized by hand; this is a compile gate.)
 name: App build (macOS + iOS)
 
@@ -132,6 +133,40 @@ jobs:
           -destination '${{ matrix.destination }}' ${{ matrix.extra_args }}
           CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
           build
+
+      # Pictures of every Pulse Lab tab, filled with the app's own demo data, so a layout can be looked at
+      # without a Mac. A picture that fails to come out never fails the build: this is for eyes, not a gate.
+      - name: Screenshot every tab
+        if: matrix.scheme == 'NOOPiOS'
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          APP=$(xcodebuild -scheme NOOPiOS -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -showBuildSettings -json 2>/dev/null \
+            | python3 -c 'import json,sys; s=[t["buildSettings"] for t in json.load(sys.stdin) if t["target"]=="NOOPiOS"][0]; print(s["TARGET_BUILD_DIR"]+"/"+s["FULL_PRODUCT_NAME"])')
+          BUNDLE=$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for r in sorted(d) if "iOS" in r for x in d[r] if x["name"].startswith("iPhone")][-1])')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          # The first launch only fills the demo data in.
+          xcrun simctl launch "$UDID" "$BUNDLE" --demo-seed
+          sleep 45
+          for tab in today sleep food ski gym trends lab; do
+            xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab "$tab"
+            sleep 20
+            xcrun simctl io "$UDID" screenshot "shots/$tab.png"
+          done
+      - name: Keep the screenshots
+        if: always() && matrix.scheme == 'NOOPiOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-lab-screens
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 14
 
       # Run the app-target unit tests (StrandTests, wired into the Strand scheme's test action in
       # project.yml). ONLY the macOS/Strand leg: StrandTests is hosted in the macOS app; the NOOPiOS
