@@ -114158,70 +114158,123 @@
         }
       }
     },
-    "No stress history yet. Import your WHOOP export in Data Sources to see it.": {
+    "Your daily stress score compares last night's heart rate and HRV with your earlier nights, so it needs two nights with the strap. Nothing to import.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch kein Stressverlauf. Importiere deinen WHOOP-Export unter Datenquellen, um ihn zu sehen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No stress history yet. Import your WHOOP export in Data Sources to see it."
+            "value": "Dein täglicher Stresswert vergleicht Herzfrequenz und HRV der letzten Nacht mit früheren Nächten. Dafür braucht er zwei Nächte mit dem Band. Du musst nichts importieren."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no hay historial de estrés. Importa tu exportación de WHOOP en Fuentes de datos para verlo."
+            "value": "Tu puntuación diaria de estrés compara la frecuencia cardíaca y la HRV de anoche con tus noches anteriores, así que necesita dos noches con la banda. No hay que importar nada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas encore d'historique de stress. Importez votre export WHOOP dans Sources de données pour le voir."
+            "value": "Votre score de stress quotidien compare la fréquence cardiaque et la HRV de la nuit dernière à vos nuits précédentes. Il lui faut donc deux nuits avec le bracelet. Rien à importer."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ancora nessuna cronologia dello stress. Importa la tua esportazione WHOOP in Sorgenti dati per vederla."
+            "value": "Il tuo punteggio di stress giornaliero confronta frequenza cardiaca e HRV dell'ultima notte con le notti precedenti, quindi servono due notti con la band. Niente da importare."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda não há histórico de stress. Importe a tua exportação WHOOP em fontes de dados para a ver."
+            "value": "A sua pontuação diária de stress compara a frequência cardíaca e a HRV da última noite com as noites anteriores, por isso precisa de duas noites com a bracelete. Não é preciso importar nada."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пока нет истории стресса. Импортируйте данные WHOOP в разделе «Источники данных», чтобы увидеть её."
+            "value": "Дневная оценка стресса сравнивает пульс и HRV прошлой ночи с предыдущими ночами, поэтому нужны две ночи с браслетом. Импортировать ничего не нужно."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暂无压力历史。请在「数据来源」中导入你的 WHOOP 导出文件来查看。"
+            "value": "每日压力评分会将昨晚的心率和 HRV 与之前的夜晚比较，因此需要佩戴手环两晚。无需导入任何数据。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "暫無壓力歷史。請在「資料來源」中匯入你的 WHOOP 匯出檔案來查看。"
+            "value": "每日壓力評分會將昨晚的心率和 HRV 與之前的夜晚比較，因此需要佩戴手環兩晚。無需匯入任何資料。"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie ma jeszcze historii stresu. Zaimportuj eksport WHOOP do źródeł danych, aby go zobaczyć."
+            "value": "Dzienny wynik stresu porównuje tętno i HRV z ostatniej nocy z wcześniejszymi nocami, więc potrzebuje dwóch nocy z opaską. Niczego nie trzeba importować."
           }
         }
       }
     },
+    "Already have a backup from NOOP or Pulse Lab? Restore it in Settings to bring your earlier nights back. It replaces what is in the app now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hast du schon ein Backup aus NOOP oder Pulse Lab? Stelle es in den Einstellungen wieder her, um deine früheren Nächte zurückzuholen. Das ersetzt, was jetzt in der App ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ya tienes una copia de seguridad de NOOP o Pulse Lab? Restáurala en Ajustes para recuperar tus noches anteriores. Sustituye lo que hay ahora en la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez déjà une sauvegarde de NOOP ou Pulse Lab ? Restaurez-la dans les Réglages pour retrouver vos nuits précédentes. Elle remplace ce qui est dans l'app actuellement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai già un backup di NOOP o Pulse Lab? Ripristinalo nelle Impostazioni per recuperare le notti precedenti. Sostituisce ciò che c'è ora nell'app."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já tem uma cópia de segurança do NOOP ou do Pulse Lab? Restaure-a nas Definições para recuperar as noites anteriores. Substitui o que está agora na app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже есть резервная копия из NOOP или Pulse Lab? Восстановите её в настройках, чтобы вернуть предыдущие ночи. Она заменит текущие данные в приложении."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有 NOOP 或 Pulse Lab 的备份？在设置中恢复它，即可找回之前的夜晚。这会替换应用中的当前数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有 NOOP 或 Pulse Lab 的備份？在設定中還原它，即可找回之前的夜晚。這會取代應用程式中目前的資料。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masz już kopię zapasową z NOOP lub Pulse Lab? Przywróć ją w Ustawieniach, aby odzyskać wcześniejsze noce. Zastąpi to, co jest teraz w aplikacji."
+          }
+        }
+      }
+    },
+
     "No supported apps found": {
       "localizations": {
         "de": {
