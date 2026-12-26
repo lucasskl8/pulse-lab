@@ -107,7 +107,17 @@ struct PLAdvice {
     let text: String
     let color: Color
 
+    /// Strain, out of 100, that counts as a day's hard work done.
+    private static let hardDay = 50.0
+
     init(metric: DailyMetric?, estimate: RecoveryEstimate?) {
+        // After a hard day the question is no longer whether to train.
+        if let strain = metric?.strain, strain >= Self.hardDay {
+            title = "You've done enough today"
+            text = "Your strain is already \(PLFormat.one(strain)). Eat well, move lightly and get a good night's sleep."
+            color = PL.strain
+            return
+        }
         let known = metric?.recovery ?? (estimate?.basis == .lastNight ? estimate?.score : nil)
         guard let known else {
             title = "Go by how you feel"
