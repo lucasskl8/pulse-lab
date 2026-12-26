@@ -72,6 +72,23 @@ class Whoop5HistoricalDecodeTest {
         return f
     }
 
+    /** Swift twin: Whoop5HistoricalTests.testHistoricalV18NonFiniteGravityDropsTheTriplet. */
+    @Test
+    fun nonFiniteGravityDropsTheWholeTriplet() {
+        for (bad in listOf(byteArrayOf(0, 0, 0xC0.toByte(), 0x7F), byteArrayOf(0, 0, 0x80.toByte(), 0x7F))) { // NaN, +infinity
+            val f = bytes(wornV18)
+            bad.copyInto(f, 45)
+            val end = f.size - 4
+            val crc = Crc.crc32(f.copyOfRange(8, end))
+            for (i in 0 until 4) f[end + i] = ((crc shr (8 * i)) and 0xFF).toByte()
+            val p = decodeHistorical(f, DeviceFamily.WHOOP5)!!
+            assertNull(p["gravity_x"])
+            assertNull("a triplet with one broken axis is dropped whole", p["gravity_y"])
+            assertNull(p["gravity_z"])
+            assertEquals("the rest of the record still lands", 102, p["heart_rate"])
+        }
+    }
+
     @Test
     fun decodesV18ActivityClassEnum() {
         // @63 is a small validated activity-class enum: 0=still, 1=walk, 2=run, 0xFF=invalid (#316).

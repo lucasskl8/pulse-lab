@@ -77,6 +77,17 @@ And the line held from the other side:
   literal string lifted from the app. Expression, not a fact about the wire, so it stays out
   regardless of whether the handshake turns out to be real.
 
+## NOOP Forge
+
+Pulse Lab takes three strap fixes from [NOOP Forge](https://github.com/DX23876/noop_forge), Copyright 2026
+DX23876, under the PolyForm Noncommercial License 1.0.0:
+
+- the WHOOP 5/MG one-shot buzz without RUN_ALARM (commit `2b0a2dacb`, adopted there from ryanbr/noop#2797
+  by @JohanStefanes, who tested it on a 5/MG);
+- dropping a motion triplet with a non-finite axis (commit `888faea50`);
+- reading the strap's lock state from a revision-3 hello (`HelloLockState`, commits `d1431fcf9` and
+  `24dd1a150`). NOOP Forge re-derived the byte offsets from the public Strap Lab flasher.
+
 ## Oura ring (gen 3/4/5) protocol
 NOOP's Oura code is **original clean-room** work. The local BLE source
 (`Strand/BLE/OuraLiveSource.swift` + `android/.../ble/OuraLiveSource.kt`) and the JVM/Swift-pure

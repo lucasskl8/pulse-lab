@@ -149,6 +149,13 @@ public final class FrameRouter {
                 UserDefaults.standard.set(fw, forKey: "noop.lastFirmware")
             }
 
+            // The strap's own lock state (revision-3 hello). A state transition is rare-event evidence, so it is
+            // always logged, once per change, with the entitlement time left and nothing else of the reply.
+            if let lock = parsed.parsed["lock_state"]?.stringValue, state.strapLockState != lock {
+                state.strapLockState = lock
+                let days = parsed.parsed["lock_counter_s"]?.intValue.map { " (counter \($0 / 86_400) days)" } ?? ""
+                state.append(log: "Strap lock state: \(lock.uppercased())\(days)", domain: .connection)
+            }
             // #1634: the 5/MG hello decoded no firmware. The guards fail closed by design, so this is the
             // only place that can say WHY - a different generation byte vs a MOVED offset. Logged once per
             // connection (the value is stable), so a capture from an undecoded strap carries the evidence.

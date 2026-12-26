@@ -535,9 +535,14 @@ private func decodeWhoop5Historical(_ frame: [UInt8], fb: FieldBuilder, payloadE
     if let v = readDType(frame, 40, "u8", limit) {
         fb.add(40, 1, "cardiac_status", "cardiac", value: .int(v), note: "raw status-like byte near the HR fields")
     }
-    for (name, off) in [("gravity_x", 45), ("gravity_y", 49), ("gravity_z", 53)] {
-        if let d = readF32(frame, off, limit) {
-            fb.add(off, 4, name, "accel", value: .double(d), note: "g")
+    // The triplet only whole and finite: a NaN axis was stored as NULL in the NOT NULL gravity column, which
+    // failed the whole chunk's insert so it was never acknowledged and came back every sync, and an axis left
+    // out would be read downstream as 0 beside the other two.
+    if [45, 49, 53].allSatisfy({ readF32(frame, $0, limit)?.isFinite == true }) {
+        for (name, off) in [("gravity_x", 45), ("gravity_y", 49), ("gravity_z", 53)] {
+            if let d = readF32(frame, off, limit) {
+                fb.add(off, 4, name, "accel", value: .double(d), note: "g")
+            }
         }
     }
     // Per-second fields beyond HR/gravity, each gated to a physically-real range and cross-validated
@@ -1063,6 +1068,10 @@ private func decodeWhoop5CommandResponse(_ frame: [UInt8], fb: FieldBuilder, sch
             // say WHY - a different generation byte and a MOVED offset look identical from a log. Carry
             // the evidence instead; see `firmwareGateDiagnostic`.
             fb.parsed["fw_gate"] = .string(firmwareGateDiagnostic(payload: pay, nameEndIndex: i))
+        }
+        if let lock = HelloLockState.decode(payload: pay) {
+            fb.parsed["lock_state"] = .string(lock.state.rawValue)
+            if let counter = lock.counterSeconds { fb.parsed["lock_counter_s"] = .int(Int(counter)) }
         }
     }
 }

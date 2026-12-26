@@ -360,6 +360,9 @@ public final class LiveState: ObservableObject {
     /// cleared on disconnect so a stale version can't outlive the link. Twin of the Android
     /// LiveState.strapFirmware.
     @Published public var strapFirmware: String? = nil
+    /// The lock state a WHOOP 5/MG reported in its revision-3 hello (`HelloLockState.State` raw value:
+    /// "locked", "unlocked" or "not_initialised"). nil until the strap answers, and cleared on disconnect.
+    @Published public var strapLockState: String? = nil
     /// True while a user-initiated reboot (#166) is in flight — from sending REBOOT_STRAP until the strap
     /// reconnects (or the settle timeout gives up). Combined with `!connected` it drives the Devices
     /// card's transient "Reconnecting…" pill so the restart reads as intentional. Twin of the Android
