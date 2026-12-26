@@ -1,3 +1,4 @@
+import StrandDesign
 import SwiftUI
 import UIKit
 
@@ -177,30 +178,81 @@ extension View {
     func plNote() -> some View { font(PL.font(13.5)).foregroundStyle(PL.note).fixedSize(horizontal: false, vertical: true) }
 }
 
-/// Progress ring with its number inside and its name below.
-struct PLRing: View {
-    let fraction: Double
-    let color: Color
-    let text: String
-    let label: String
+/// The day's recovery as one large glowing ring. `note` marks the score as an estimate and says why.
+struct PLRecoveryRing: View {
+    let score: Double?
+    var note: String?
 
     var body: some View {
-        VStack(spacing: 4) {
+        let value = score.map { $0.rounded() }
+        let color = value.map(PL.recovery) ?? PL.mute
+        let arc = Circle().trim(from: 0, to: min(1, max(0, (value ?? 0) / 100)))
+        let fill = LinearGradient(colors: [color, PL.glowEnd(value ?? 0)], startPoint: .topTrailing, endPoint: .bottomLeading)
+        VStack(spacing: 8) {
             ZStack {
-                Circle().stroke(PL.track, lineWidth: 9)
-                Circle().trim(from: 0, to: min(1, max(0, fraction)))
-                    .stroke(color, style: StrokeStyle(lineWidth: 9, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeOut(duration: 0.4), value: fraction)
-                Text(verbatim: text).font(PL.fixed(21, .bold)).foregroundStyle(PL.ink)
+                Circle().stroke(PL.track, lineWidth: 15)
+                Group {
+                    arc.stroke(fill, style: StrokeStyle(lineWidth: 15, lineCap: .round)).blur(radius: 13).opacity(0.65)
+                    arc.stroke(fill, style: StrokeStyle(lineWidth: 15, lineCap: .round))
+                }
+                .rotationEffect(.degrees(-90))
+                .opacity(value == nil ? 0 : 1)
+                .animation(.easeOut(duration: 0.5), value: value)
+                VStack(spacing: 0) {
+                    Text(verbatim: value.map { "\(note == nil ? "" : "~")\(Int($0))%" } ?? "–")
+                        .font(PL.fixed(46, .heavy)).tracking(-1).foregroundStyle(PL.ink)
+                    Text(verbatim: "Recovery").font(PL.fixed(14, .medium)).foregroundStyle(PL.mute)
+                    if note != nil { Text(verbatim: "Estimate").font(PL.fixed(12.5, .bold)).foregroundStyle(PL.warn).padding(.top, 3) }
+                }
             }
-            .frame(width: 84, height: 84)
-            .padding(10)
-            Text(verbatim: label).font(PL.font(13)).foregroundStyle(PL.mute)
+            .frame(width: 184, height: 184)
+            .padding(.vertical, 16)
+            if let note {
+                Text(verbatim: note).plSmall().multilineTextAlignment(.center).padding(.horizontal, 12)
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(label) \(text)"))
+        .accessibilityLabel(Text(verbatim: "Recovery " + (value.map { "\(Int($0))%" } ?? "not available") + (note.map { ", estimate. \($0)" } ?? "")))
+    }
+}
+
+/// Card with one number over a progress bar.
+struct PLBarCard: View {
+    let title: String
+    let value: String
+    let fraction: Double
+    let color: Color
+
+    var body: some View {
+        PLCard(title: title) {
+            Text(verbatim: value).font(PL.font(24, .bold)).tracking(-0.4).foregroundStyle(PL.ink).lineLimit(1).minimumScaleFactor(0.6)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(PL.track)
+                    Capsule().fill(color).frame(width: geo.size.width * min(1, max(0, fraction)))
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A dot that beats while live heart rate comes in. Holds still when motion is reduced.
+struct PLPulseDot: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            let big = !motion.poseStill(reduceMotion) && Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
+            Circle().fill(PL.bad).frame(width: 9, height: 9)
+                .scaleEffect(big ? 1.3 : 1)
+                .animation(.easeInOut(duration: 0.4), value: big)
+        }
+        .frame(width: 14, height: 14)
+        .accessibilityHidden(true)
     }
 }
 

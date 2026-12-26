@@ -86,7 +86,8 @@ struct PLStrapReader<Content: View>: View {
     }
 }
 
-/// Today's strap line: always there, so a strap that stopped sending is noticed.
+/// Today's strap line: always there, so a strap that stopped sending is noticed. Shows the live heart
+/// rate while one is coming in.
 struct PLStrapRow: View {
     @EnvironmentObject private var live: LiveState
     @EnvironmentObject private var state: PLState
@@ -98,11 +99,13 @@ struct PLStrapRow: View {
                     Circle().fill(status.color).frame(width: 9, height: 9)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: status.title).font(PL.font(14.5, .bold)).foregroundStyle(PL.ink)
-                        Text(verbatim: status.detail).font(PL.font(12.5)).foregroundStyle(PL.mute)
+                        Text(verbatim: detail(status)).font(PL.font(12.5)).foregroundStyle(PL.mute)
                     }
                     Spacer(minLength: 6)
-                    if live.connected, let battery = live.batteryPct {
-                        Text(verbatim: "\(Int(battery))%").font(PL.font(13)).foregroundStyle(PL.mute)
+                    if status.kind == .receiving, let bpm = live.heartRate {
+                        PLPulseDot()
+                        (Text(verbatim: "\(bpm)").font(PL.font(19, .bold)).foregroundStyle(PL.ink)
+                            + Text(verbatim: " bpm").font(PL.font(12.5)).foregroundStyle(PL.mute))
                     }
                     Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(PL.mute)
                 }
@@ -114,6 +117,11 @@ struct PLStrapRow: View {
             .buttonStyle(.plain)
         }
     }
+
+    private func detail(_ status: PLStrapStatus) -> String {
+        guard live.connected, let battery = live.batteryPct else { return status.detail }
+        return "\(status.detail) · battery \(Int(battery))%"
+    }
 }
 
 /// Is the strap connected, when did it last send, and one button to fix it.
@@ -123,6 +131,8 @@ struct PLStrapSheet: View {
     @EnvironmentObject private var state: PLState
     @State private var searching = false
     @State private var notFound = false
+    @State private var showsPairing = Self.demoStep > 0
+    @AppStorage("selectedWhoopModel") private var model: WhoopModel = .whoop4
 
     var body: some View {
         PLSheetPage(title: "Strap") {
@@ -147,6 +157,7 @@ struct PLStrapSheet: View {
                     }
                     if let help = help(status) { Text(verbatim: help).plSmall() }
                     action
+                    if status.kind == .off, !model.pairingModeSteps.isEmpty { pairing }
                 }
             }
             Button { state.sheet = .route(.devices) } label: { Text(verbatim: "Pair or change strap") }.buttonStyle(.plGhost)
@@ -158,7 +169,39 @@ struct PLStrapSheet: View {
             guard !Task.isCancelled else { return }
             searching = false
             notFound = !live.connected
+            if notFound { withAnimation { showsPairing = true } }
         }
+    }
+
+    /// Pairing mode is only needed when reconnecting fails, so the steps stay folded until then.
+    private var pairing: some View {
+        PLInset {
+            DisclosureGroup(isExpanded: $showsPairing) {
+                VStack(spacing: 12) {
+                    Text(verbatim: "Close the WHOOP app first, then follow these steps.").plSmall()
+                    PairingModeGuide(startAt: Self.demoStep) { reconnect() }
+                }
+                .padding(.top, 12)
+            } label: {
+                Text(verbatim: "Won't connect? Use pairing mode").font(PL.font(15, .bold)).foregroundStyle(PL.ink)
+            }
+            .tint(PL.mute)
+        }
+    }
+
+    /// `--pl-open pairing` shows the last step, for simulator screenshots.
+    private static var demoStep: Int {
+        #if DEBUG
+        return CommandLine.arguments.contains("pairing") ? 2 : 0
+        #else
+        return 0
+        #endif
+    }
+
+    private func reconnect() {
+        notFound = false
+        searching = true
+        app.scan()
     }
 
     @ViewBuilder private var action: some View {
@@ -167,7 +210,7 @@ struct PLStrapSheet: View {
                 .buttonStyle(.plMint)
                 .disabled(live.backfilling || !live.historyReady)
         } else if live.activeIsWhoop {
-            Button { notFound = false; searching = true; app.scan() } label: { Text(verbatim: searching ? "Looking for your strap…" : "Reconnect") }
+            Button { reconnect() } label: { Text(verbatim: searching ? "Looking for your strap…" : "Reconnect") }
                 .buttonStyle(.plMint)
                 .disabled(searching)
         }

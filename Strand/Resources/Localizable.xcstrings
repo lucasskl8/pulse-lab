@@ -128639,60 +128639,292 @@
         }
       }
     },
-    "Put the band into pairing mode, on your wrist and awake.": {
+    "It's flashing blue": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Versetze das Band in den Kopplungsmodus, am Handgelenk und wach."
+            "value": "Es blinkt blau"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pon la banda en modo de emparejamiento, en tu muñeca y activa."
+            "value": "Parpadea en azul"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mettez la bande en mode d'appairage, à votre poignet et activée."
+            "value": "Elle clignote en bleu"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Metti la band in modalità abbinamento, al polso e attiva."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coloque a bracelete no modo de emparelhamento, no pulso e acordada."
+            "value": "Lampeggia in blu"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Переведите браслет в режим сопряжения, наденьте на запястье и убедитесь, что он активен."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "让手环进入配对模式，戴在手腕上并保持唤醒。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "讓手環進入配對模式，戴在你的手腕上並保持喚醒。"
+            "value": "Мигает синим"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przełącz opaskę w tryb parowania, załóż ją na nadgarstek i obudź się."
+            "value": "Miga na niebiesko"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está a piscar a azul"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在闪蓝光"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在閃藍光"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %1$lld von %2$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso %1$lld de %2$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape %1$lld sur %2$lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo %1$lld di %2$lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаг %1$lld из %2$lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krok %1$lld z %2$lld"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo %1$lld de %2$lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld 步，共 %2$lld 步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld 步，共 %2$lld 步"
+          }
+        }
+      }
+    },
+    "Take the band off your wrist.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimm das Band vom Handgelenk."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quítate la banda de la muñeca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirez le bracelet de votre poignet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Togli la band dal polso."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retire a bracelete do pulso."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Снимите браслет с запястья."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将手环从手腕上取下。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將手環從手腕上取下。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zdejmij opaskę z nadgarstka."
+          }
+        }
+      }
+    },
+    "Wait until the green flashing light goes off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte, bis das grün blinkende Licht ausgeht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espera a que se apague la luz verde intermitente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attendez que la lumière verte clignotante s'éteigne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspetta che la luce verde lampeggiante si spenga."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espere até a luz verde intermitente se apagar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подождите, пока погаснет мигающий зелёный свет."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待绿色闪烁灯熄灭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待綠色閃爍燈熄滅。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poczekaj, aż zgaśnie migające zielone światło."
+          }
+        }
+      }
+    },
+    "Keep tapping the top of the band until the light flashes blue. That is pairing mode.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe immer wieder oben auf das Band, bis das Licht blau blinkt. Das ist der Kopplungsmodus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca repetidamente la parte superior de la banda hasta que la luz parpadee en azul. Ese es el modo de emparejamiento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapotez le dessus du bracelet sans arrêt jusqu'à ce que la lumière clignote en bleu. C'est le mode d'appairage."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua a toccare la parte superiore della band finché la luce lampeggia in blu. È la modalità abbinamento."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque repetidamente no topo da bracelete até a luz piscar a azul. É o modo de emparelhamento."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Постукивайте по верхней части браслета, пока индикатор не замигает синим. Это режим сопряжения."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连续轻敲手环顶部，直到指示灯闪烁蓝光。这就是配对模式。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連續輕敲手環頂部，直到指示燈閃爍藍光。這就是配對模式。"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stukaj w górną część opaski, aż światło zacznie migać na niebiesko. To tryb parowania."
           }
         }
       }

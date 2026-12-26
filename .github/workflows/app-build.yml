@@ -168,6 +168,12 @@ jobs:
             sleep 15
             xcrun simctl io "$UDID" screenshot "shots/open-$screen.png"
           done
+          xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab lab --pl-open pairing -selectedWhoopModel "WHOOP 5.0 / MG"
+          sleep 15
+          xcrun simctl io "$UDID" screenshot shots/open-pairing.png
+          xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab today --pl-day-one
+          sleep 15
+          xcrun simctl io "$UDID" screenshot shots/day-one.png
       # The same pictures, small, as text in the log: the log can be read where artifact downloads can't.
       - name: Screenshots in the log
         if: matrix.scheme == 'NOOPiOS'

@@ -92,15 +92,28 @@ final class PLState: ObservableObject {
         earlyNightHR = early
     }
 
+    /// The daily rows. `--pl-day-one` hides them, for a simulator screenshot of the very first day.
+    private func days(_ repo: Repository) -> [DailyMetric] {
+        #if DEBUG
+        if CommandLine.arguments.contains("--pl-day-one") { return [] }
+        #endif
+        return repo.days
+    }
+
+    /// Stands in for the shown day's recovery while the engine has none.
+    func recoveryEstimate(_ repo: Repository, heartRate: [Double]) -> RecoveryEstimate? {
+        RecoveryEstimate.make(days: days(repo), day: dayKey, isToday: dayOffset == 0, heartRateToday: heartRate)
+    }
+
     func metric(_ repo: Repository, _ key: String? = nil) -> DailyMetric? {
         let k = key ?? dayKey
-        return repo.days.last { $0.day == k }
+        return days(repo).last { $0.day == k }
     }
 
     /// The up to seven recorded days before `key`.
     func previousWeek(_ repo: Repository, before key: String? = nil) -> [DailyMetric] {
         let k = key ?? dayKey
-        return Array(repo.days.filter { $0.day < k }.sorted { $0.day < $1.day }.suffix(7))
+        return Array(days(repo).filter { $0.day < k }.sorted { $0.day < $1.day }.suffix(7))
     }
 
     func workouts(on day: Date) -> [WorkoutRow] {

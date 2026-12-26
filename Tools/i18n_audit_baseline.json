@@ -1827,6 +1827,14 @@
       "No data for this period yet."
     ],
     [
+      "StrandiOS/PulseLab/PLComponents.swift",
+      "Recovery "
+    ],
+    [
+      "StrandiOS/PulseLab/PLComponents.swift",
+      "not available"
+    ],
+    [
       "StrandiOS/PulseLab/PLFoodView.swift",
       "Add another food"
     ],
@@ -2272,6 +2280,10 @@
     ],
     [
       "StrandiOS/PulseLab/PLStrap.swift",
+      "Close the WHOOP app first, then follow these steps."
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
       "Looking for your strap…"
     ],
     [
@@ -2281,6 +2293,10 @@
     [
       "StrandiOS/PulseLab/PLStrap.swift",
       "Reconnect"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Won't connect? Use pairing mode"
     ],
     [
       "StrandiOS/PulseLab/PLStrava.swift",
@@ -2317,6 +2333,10 @@
     [
       "StrandiOS/PulseLab/PLTodayView.swift",
       "Packs your last 7 days into a short summary you paste into ChatGPT, Claude or Gemini. No API key, nothing is sent by itself."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Today's advice"
     ],
     [
       "StrandiOS/PulseLab/PLTodayView.swift",

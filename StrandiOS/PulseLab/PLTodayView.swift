@@ -3,7 +3,7 @@ import StrandAnalytics
 import StrandDesign
 import WhoopStore
 
-/// Today: the three rings, the strap, the day's numbers, then the live heart rate check and the AI export.
+/// Today: the day's advice, the recovery ring, the strap, the day's numbers, then the live heart rate check and the AI export.
 struct PLTodayView: View {
     @EnvironmentObject private var state: PLState
     @EnvironmentObject private var repo: Repository
@@ -14,10 +14,13 @@ struct PLTodayView: View {
         let metric = state.metric(repo)
         let week = state.previousWeek(repo)
         let workouts = state.workouts(on: state.day)
+        let estimate = state.recoveryEstimate(repo, heartRate: heart.map(\.value))
         PLPage(overline: PLFormat.date(state.day, "EEEE, d MMMM"), title: "Today", refresh: { await repo.refresh() }) {
             PLStepper(canGoBack: state.canGoBack(repo), canGoForward: state.dayOffset > 0, what: "day") { state.step($0) }
         } content: {
-            rings(metric)
+            if state.dayOffset == 0 { PLAdviceCard(advice: PLAdvice(metric: metric, estimate: estimate)) }
+            PLRecoveryRing(score: metric?.recovery ?? estimate?.score, note: estimate.map(note))
+            scores(metric)
             if state.dayOffset == 0 { PLStrapRow() }
             HStack(alignment: .top, spacing: PL.gap) {
                 PLBigCard(title: "HRV", value: metric?.avgHrv.map { PLFormat.int($0) } ?? "–", unit: "ms",
@@ -48,19 +51,32 @@ struct PLTodayView: View {
 
     private var dayStart: Int { Int(Calendar.current.startOfDay(for: state.day).timeIntervalSince1970) }
 
-    private func rings(_ m: DailyMetric?) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            PLRing(fraction: (m?.recovery ?? 0) / 100, color: PL.recovery(m?.recovery ?? 0),
-                   text: m?.recovery.map { "\(Int($0.rounded()))%" } ?? "–", label: "Recovery")
+    private func scores(_ m: DailyMetric?) -> some View {
+        HStack(alignment: .top, spacing: PL.gap) {
             Button { state.go(.sleep) } label: {
-                PLRing(fraction: (m?.totalSleepMin ?? 0) / 480, color: PL.sleep,
-                       text: m?.totalSleepMin.map { PLFormat.hm($0) } ?? "–", label: "Sleep")
+                PLBarCard(title: "Sleep", value: m?.totalSleepMin.map { PLFormat.hm($0) } ?? "–",
+                          fraction: (m?.totalSleepMin ?? 0) / 480, color: PL.sleep)
             }
             .buttonStyle(.plain)
-            PLRing(fraction: (m?.strain ?? 0) / 100, color: PL.strain,
-                   text: m?.strain.map { PLFormat.one($0) } ?? "–", label: "Strain")
+            PLBarCard(title: "Strain", value: m?.strain.map { PLFormat.one($0) } ?? "–",
+                      fraction: (m?.strain ?? 0) / 100, color: PL.strain)
         }
-        .padding(.vertical, 2)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Says what an estimated recovery rests on, so it never passes for a measured one.
+    private func note(_ estimate: RecoveryEstimate) -> String {
+        switch estimate.basis {
+        case .lastNight:
+            let nights = repo.days.filter { $0.day <= state.dayKey }.sorted { $0.day < $1.day }
+            guard let have = RecoveryScorer.calibrationNights(nightlyHrv: nights.map(\.avgHrv), dayKeys: nights.map(\.day), hasRecovery: false)
+            else { return "Based on this night only." }
+            let left = Baselines.minNightsSeed - have
+            return "Based on this night and typical values. \(left) more \(left == 1 ? "night" : "nights") until it's your own score."
+        case .heartRateToday: return "Rough, from today's heart rate. No sleep recorded for last night yet."
+        case .recentDays: return "From your last scored days. No sleep recorded for last night yet."
+        case .typical: return "A typical score to start with. Wear the strap and it becomes yours."
+        }
     }
 
     private var aiCard: some View {
@@ -82,6 +98,55 @@ struct PLTodayView: View {
         guard !Task.isCancelled else { return }
         heart = buckets.map { ($0.ts, $0.bpm) }
         peak = buckets.map { Int($0.maxBpm.rounded()) }.max()
+    }
+}
+
+/// What to do today, read from the same recovery figure the ring shows.
+struct PLAdvice {
+    let title: String
+    let text: String
+    let color: Color
+
+    init(metric: DailyMetric?, estimate: RecoveryEstimate?) {
+        let known = metric?.recovery ?? (estimate?.basis == .lastNight ? estimate?.score : nil)
+        guard let known else {
+            title = "Go by how you feel"
+            text = "There's no night to judge from yet. Wear the strap to bed and tomorrow's advice will be based on it."
+            color = PL.mute
+            return
+        }
+        // Rounded like the ring, so the advice can't sit on the other side of a limit from the number shown.
+        let score = known.rounded()
+        color = PL.recovery(score)
+        var body: String
+        if score >= 67 {
+            title = "Ready to train"
+            body = "Your body looks recovered, so a hard session fits today."
+        } else if score >= 34 {
+            title = "Take it steady"
+            body = "A normal session is fine. Keep the hardest efforts for another day."
+        } else {
+            title = "Take it easy"
+            body = "Recovery is low. Rest, walk or stretch today."
+        }
+        if let sleep = metric?.totalSleepMin, sleep < 360 { body += " You slept \(PLFormat.hm(sleep)), so aim for an earlier night." }
+        text = body
+    }
+}
+
+struct PLAdviceCard: View {
+    let advice: PLAdvice
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: "Today's advice").font(PL.font(12.5, .semibold)).foregroundStyle(PL.mute)
+            Text(verbatim: advice.title).font(PL.font(21, .bold)).tracking(-0.3).foregroundStyle(PL.ink)
+            Text(verbatim: advice.text).plNote()
+        }
+        .padding(.vertical, 14).padding(.horizontal, 15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plSurface(border: advice.color.opacity(0.55))
+        .accessibilityElement(children: .combine)
     }
 }
 

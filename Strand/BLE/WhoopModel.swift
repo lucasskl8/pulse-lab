@@ -23,6 +23,19 @@ public enum WhoopModel: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// How to put this strap into pairing mode, in order. Empty for a WHOOP 4.0, which needs none.
+    var pairingModeSteps: [String] {
+        switch self {
+        case .whoop4: return []
+        case .whoop5mg:
+            return [
+                String(localized: "Take the band off your wrist."),
+                String(localized: "Wait until the green flashing light goes off."),
+                String(localized: "Keep tapping the top of the band until the light flashes blue. That is pairing mode."),
+            ]
+        }
+    }
+
     /// The protocol-layer device family this model maps to — drives framing (CRC8 vs CRC16),
     /// characteristic UUIDs, and the CLIENT_HELLO handshake.
     public var deviceFamily: DeviceFamily {

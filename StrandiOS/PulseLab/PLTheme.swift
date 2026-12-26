@@ -47,6 +47,8 @@ enum PL {
     static func mono(_ size: CGFloat, bold: Bool = true) -> Font { .custom(bold ? "JetBrainsMono-Bold" : "JetBrainsMono-SemiBold", size: size) }
 
     static func recovery(_ score: Double) -> Color { score >= 67 ? mint : score >= 34 ? warn : bad }
+    /// The second colour of the recovery ring's gradient.
+    static func glowEnd(_ score: Double) -> Color { score >= 67 ? strain : score >= 34 ? strava : sleep }
 }
 
 /// Number and date wording shared by the Pulse Lab screens.
