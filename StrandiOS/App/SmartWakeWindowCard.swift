@@ -16,7 +16,7 @@ struct SmartWakeWindowCard: View {
                         if m == 0 { Text("Off").tag(m) } else { Text("\(m) min").tag(m) }
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
                 Text("Buzzes your strap early when your heart rate shows lighter sleep inside the window before your strap alarm. The strap alarm still wakes you at the set time if not. Leave Pulse Lab running in the background overnight; don't swipe it closed.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)

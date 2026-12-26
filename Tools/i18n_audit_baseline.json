@@ -1788,10 +1788,6 @@
     ],
     [
       "StrandiOS/PulseLab/PLAlarmSheet.swift",
-      "Alarm off"
-    ],
-    [
-      "StrandiOS/PulseLab/PLAlarmSheet.swift",
       "F"
     ],
     [
@@ -1808,10 +1804,6 @@
     ],
     [
       "StrandiOS/PulseLab/PLAlarmSheet.swift",
-      "The phone still rings at \\(Self.clock(phoneMinutes)). Use \\(Self.clock(behavior.smartAlarmMinutes)) for both"
-    ],
-    [
-      "StrandiOS/PulseLab/PLAlarmSheet.swift",
       "The strap buzz can miss a night, so keep the phone on when it matters."
     ],
     [
@@ -1820,7 +1812,7 @@
     ],
     [
       "StrandiOS/PulseLab/PLAlarmSheet.swift",
-      "Wake me at \\(Self.clock(minutes))"
+      "\\(title) time"
     ],
     [
       "StrandiOS/PulseLab/PLComponents.swift",
@@ -2389,6 +2381,10 @@
     [
       "StrandiOS/PulseLab/PLTrendsView.swift",
       "r = "
+    ],
+    [
+      "StrandiOSWidgets/PhoneAlarmLiveActivity.swift",
+      "Alarm snoozed"
     ],
     [
       "StrandiOSWidgets/StressWidget.swift",

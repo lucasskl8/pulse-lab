@@ -23,6 +23,12 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
     /// root has wired it.
     var onCoachBriefTapped: (() -> Void)?
 
+    /// Carried by the strap alarm's notifications. The iPhone app gives this category a Snooze button.
+    static let strapAlarmCategoryId = "pulselab.strapAlarm"
+    static let snoozeActionId = "pulselab.snooze"
+    /// Wired by the iPhone app: the Snooze button was tapped.
+    var onSnooze: (() -> Void)?
+
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
@@ -41,6 +47,12 @@ final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
     ) {
         if response.notification.request.content.categoryIdentifier == CoachBriefScheduler.notificationCategoryId {
             onCoachBriefTapped?()
+        }
+        if response.actionIdentifier == Self.snoozeActionId {
+            onSnooze?()
+            // iOS may suspend the app as soon as this is called, so leave the strap command time to go out.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { completionHandler() }
+            return
         }
         completionHandler()
     }

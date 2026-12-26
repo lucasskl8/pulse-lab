@@ -88,15 +88,17 @@ struct PLSleepView: View {
     }
 
     private var alarmTitle: String {
-        if behavior.smartAlarmEnabled { return "Alarm · " + PLAlarmSheet.clock(behavior.smartAlarmMinutes) }
-        return phoneAlarm ? "Alarm · " + PLAlarmSheet.clock(phoneAlarmMinutes) : "Alarm · off"
+        let times = [behavior.smartAlarmEnabled ? behavior.smartAlarmMinutes : nil, phoneAlarm ? phoneAlarmMinutes : nil].compactMap { $0 }
+        return "Alarm · " + (times.min().map(PLAlarmSheet.clock) ?? "off")
     }
 
     private var alarmDetail: String {
-        guard behavior.smartAlarmEnabled else { return phoneAlarm ? "Phone rings" : "Tap to set when to wake up" }
-        var parts = [wakeWindow > 0 ? "Strap buzz, up to \(wakeWindow) min earlier in light sleep" : "Strap buzz"]
-        if phoneAlarm { parts.append(phoneAlarmMinutes == behavior.smartAlarmMinutes ? "phone rings too" : "phone rings at \(PLAlarmSheet.clock(phoneAlarmMinutes))") }
-        return parts.joined(separator: ", ")
+        var parts: [String] = []
+        if behavior.smartAlarmEnabled { parts.append("Strap \(PLAlarmSheet.clock(behavior.smartAlarmMinutes))") }
+        if phoneAlarm { parts.append("Phone \(PLAlarmSheet.clock(phoneAlarmMinutes))") }
+        guard !parts.isEmpty else { return "Tap to set when to wake up" }
+        if wakeWindow > 0 { parts.append("up to \(wakeWindow) min earlier in light sleep") }
+        return parts.joined(separator: " · ")
     }
 
     private func loadHeart(_ night: Night?) async {

@@ -100,8 +100,10 @@ struct StrandiOSApp: App {
         // iOS's own daily report of NOOP's CPU, memory, disk writes, hangs and exits, and its crash/hang reports,
         // one strap-log line each. Registering is the whole cost; iOS gathers and delivers them (MetricKitLog).
         MetricKitLog.shared.attach(to: model.live)
-        // Pulse Lab: smart wake window, buzzes the strap early in lighter sleep before the strap alarm.
+        // Pulse Lab: the smart wake-up moves the strap and phone alarms earlier in lighter sleep.
         SmartWakeController.shared.attach(to: model)
+        StrapSnooze.attach(to: model)
+        PhoneAlarm.shared.refreshAtLaunch()
         // The buzz and the strap-gesture claim are injected, so the controller itself knows nothing
         // about BLE and stays testable.
         let liftSession = LiftSessionController(

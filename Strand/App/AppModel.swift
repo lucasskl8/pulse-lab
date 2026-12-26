@@ -1569,6 +1569,10 @@ final class AppModel: ObservableObject {
                                                      overrides: [Int: Int] = [:],
                                                      log: ((String) -> Void)? = nil) {
         #if os(iOS)
+        #if DEBUG
+        // Demo screenshots: no permission prompt over the screen.
+        if CommandLine.arguments.contains("--demo-seed") { return }
+        #endif
         let center = UNUserNotificationCenter.current()
         // Always clear BOTH the single and the per-day ids so switching modes (or editing the weekday set)
         // never leaves an orphaned trigger or double-fires.
@@ -1591,7 +1595,9 @@ final class AppModel: ObservableObject {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "Smart alarm")
             content.body = String(localized: "Backup wake: your smart alarm time is here.")
-            content.sound = .default
+            // With the phone alarm on, that one makes the noise at its own time and this stays silent.
+            content.sound = UserDefaults.standard.bool(forKey: PhoneAlarm.enabledKey) ? nil : .default
+            content.categoryIdentifier = NotificationPresenter.strapAlarmCategoryId
             if weekdays.isEmpty {
                 // Every day. When overrides exist, fan out to per-weekday triggers (each at its own time)
                 // so an override on a day the weekday set doesn't restrict still fires at the right time.
@@ -1709,7 +1715,9 @@ final class AppModel: ObservableObject {
             Self.cancelSmartAlarmBackupNotification()
             return
         }
-        ble.armStrapAlarm(at: next)
+        // The strap holds a single alarm, so a one-time wake-up goes first and the usual one follows it.
+        let once = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: Self.strapAlarmOnceKey))
+        ble.armStrapAlarm(at: once > Date() ? min(once, next) : next)
         // Replace (remove + re-add by stable identifier) on every re-arm so the backup never stacks.
         // The log sink hops to the main actor because the auth check completes off-main and LiveState is
         // @MainActor - the same Task hop the importTraceSink uses.
@@ -1719,6 +1727,20 @@ final class AppModel: ObservableObject {
                                                   log: { [weak self] line in
                                                       Task { @MainActor in self?.live.append(log: line) }
                                                   })
+    }
+
+    /// Unix time of a one-time strap wake-up: a snooze, or a strap alarm the smart wake-up moved. Kept in
+    /// the settings so a reconnect or relaunch arms it again.
+    private static let strapAlarmOnceKey = "pulselab.strapAlarm.once"
+
+    func clearStrapAlarmOnce() { UserDefaults.standard.removeObject(forKey: Self.strapAlarmOnceKey) }
+
+    /// Arms the strap for one extra wake-up before its usual one.
+    func setStrapAlarmOnce(at date: Date) {
+        UserDefaults.standard.set(date.timeIntervalSince1970, forKey: Self.strapAlarmOnceKey)
+        applySmartAlarm()
+        // The usual alarm goes back on the strap once this one has gone off. A reconnect does the same.
+        DispatchQueue.main.asyncAfter(deadline: .now() + date.timeIntervalSinceNow + 90) { [weak self] in self?.applySmartAlarm() }
     }
 
     /// Compute the next fire date for the smart alarm, honouring the weekday selection.

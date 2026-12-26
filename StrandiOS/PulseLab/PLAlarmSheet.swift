@@ -1,7 +1,8 @@
 import SwiftUI
 import StrandDesign
 
-/// One wake-up time, the days, and what wakes you: the strap, the phone or both.
+/// The strap buzz and the phone alarm, each with its own time, on the same days. Smart wake-up and snooze
+/// apply to both.
 struct PLAlarmSheet: View {
     @EnvironmentObject private var behavior: BehaviorStore
     @EnvironmentObject private var model: AppModel
@@ -9,37 +10,26 @@ struct PLAlarmSheet: View {
     @EnvironmentObject private var state: PLState
     @ObservedObject private var phone = PhoneAlarm.shared
     @AppStorage(SmartWakeController.windowKey) private var window = 0
+    @AppStorage(StrapSnooze.minutesKey) private var snooze = 10
     @AppStorage(PhoneAlarm.enabledKey) private var phoneOn = false
     @AppStorage(PhoneAlarm.minutesKey) private var phoneMinutes = 7 * 60
 
     static func clock(_ minutes: Int) -> String { String(format: "%02d:%02d", minutes / 60 % 24, minutes % 60) }
 
-    private var on: Bool { behavior.smartAlarmEnabled || phoneOn }
-    /// The time on the wheel. It is the strap's unless only the phone is on.
-    private var minutes: Int { phoneOn && !behavior.smartAlarmEnabled ? phoneMinutes : behavior.smartAlarmMinutes }
+    private var strapOn: Bool { behavior.smartAlarmEnabled }
 
     var body: some View {
         PLSheetPage(title: "Alarm") {
-            PLInset {
-                Toggle(isOn: Binding(get: { on }, set: { setAll($0) })) {
-                    Text(verbatim: on ? "Wake me at \(Self.clock(minutes))" : "Alarm off").font(PL.font(17, .bold)).foregroundStyle(PL.ink)
-                }
-                .tint(PL.mint)
+            alarm("Strap buzz", "Silent, on your wrist", on: Binding(get: { strapOn }, set: { behavior.smartAlarmEnabled = $0; changed() }),
+                  minutes: Binding(get: { behavior.smartAlarmMinutes }, set: { behavior.smartAlarmMinutes = $0; changed() }))
+            if PhoneAlarm.isSupported {
+                alarm("Phone alarm", "Rings like the Clock app, even on silent", on: Binding(get: { phoneOn }, set: { phoneOn = $0; changed() }),
+                      minutes: Binding(get: { phoneMinutes }, set: { phoneMinutes = $0; changed() }))
             }
-            if on {
-                DatePicker(selection: time, displayedComponents: .hourAndMinute) { Text(verbatim: "Wake time") }
-                    .labelsHidden().datePickerStyle(.wheel).frame(height: 150).clipped().frame(maxWidth: .infinity)
+            if strapOn || phoneOn {
                 days
-                VStack(spacing: 8) {
-                    choice("Strap buzz", "Silent, on your wrist.", Binding(get: { behavior.smartAlarmEnabled }, set: { setStrap($0) }))
-                    if behavior.smartAlarmEnabled {
-                        choice("Earlier if I'm in light sleep", "Buzzes up to \(window > 0 ? window : 30) min before. Keep Pulse Lab open in the background.",
-                               Binding(get: { window > 0 }, set: { window = $0 ? 30 : 0 }))
-                    }
-                    if PhoneAlarm.isSupported {
-                        choice("Phone rings", "Like the Clock app, even on silent.", Binding(get: { phoneOn }, set: { setPhone($0) }))
-                    }
-                }
+                pick("Smart wake-up", smartText, SmartWakeController.windowChoices, $window)
+                pick("Snooze", snoozeText, StrapSnooze.choices, Binding(get: { snooze }, set: { snooze = $0; StrapSnooze.registerButton(); changed() }))
                 notes
             }
         }
@@ -52,15 +42,60 @@ struct PLAlarmSheet: View {
 
     // MARK: Parts
 
-    private func choice(_ title: String, _ detail: String, _ value: Binding<Bool>) -> some View {
+    private func alarm(_ title: String, _ detail: String, on: Binding<Bool>, minutes: Binding<Int>) -> some View {
         PLInset {
-            Toggle(isOn: value) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: title).font(PL.font(15, .bold)).foregroundStyle(PL.ink)
-                    Text(verbatim: detail).plSmall()
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle(isOn: on) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: title).font(PL.font(17, .bold)).foregroundStyle(PL.ink)
+                        Text(verbatim: detail).plSmall()
+                    }
+                }
+                .tint(PL.mint)
+                if on.wrappedValue {
+                    HStack {
+                        Text(verbatim: "Time").font(PL.font(15)).foregroundStyle(PL.note)
+                        Spacer()
+                        DatePicker(selection: time(minutes), displayedComponents: .hourAndMinute) { Text(verbatim: "\(title) time") }
+                            .labelsHidden().tint(PL.mint)
+                    }
                 }
             }
-            .tint(PL.mint)
+        }
+    }
+
+    private func pick(_ title: String, _ text: String, _ choices: [Int], _ value: Binding<Int>) -> some View {
+        PLInset {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(verbatim: title).font(PL.font(15, .bold)).foregroundStyle(PL.ink)
+                    Spacer()
+                    Text(verbatim: "minutes").plSmall()
+                }
+                PLSegment(options: choices.map { ($0, $0 == 0 ? "Off" : "\($0)") }, selection: value)
+                Text(verbatim: text).plSmall()
+            }
+        }
+    }
+
+    private var smartText: String {
+        guard window > 0 else { return "Wakes you a little earlier if you're in light sleep." }
+        guard strapOn, phoneOn else {
+            return "\(strapOn ? "Buzzes" : "Rings") up to \(window) min early if you're in light sleep. Wear the strap and leave Pulse Lab open in the background."
+        }
+        let gap = abs(phoneMinutes - behavior.smartAlarmMinutes)
+        let both = gap == 0 ? "The strap and the phone go off together"
+            : phoneMinutes > behavior.smartAlarmMinutes ? "The strap goes first and the phone follows \(gap) min later"
+            : "The phone goes first and the strap follows \(gap) min later"
+        return "\(both), up to \(window) min early if you're in light sleep. Leave Pulse Lab open in the background."
+    }
+
+    private var snoozeText: String {
+        guard snooze > 0 else { return "No snooze button." }
+        switch (strapOn, phoneOn) {
+        case (true, true): return "Tap Snooze on the ringing alarm, or on the strap's notification on your phone."
+        case (true, false): return "Tap Snooze on the strap's notification on your phone. Hold the notification if you don't see the button."
+        default: return "Tap Snooze on the ringing alarm."
         }
     }
 
@@ -85,13 +120,7 @@ struct PLAlarmSheet: View {
 
     @ViewBuilder private var notes: some View {
         if let problem = phone.problem { Text(verbatim: problem).font(PL.font(13)).foregroundStyle(PL.warn) }
-        if behavior.smartAlarmEnabled, phoneOn, phoneMinutes != behavior.smartAlarmMinutes {
-            Button { setTime(behavior.smartAlarmMinutes) } label: {
-                Text(verbatim: "The phone still rings at \(Self.clock(phoneMinutes)). Use \(Self.clock(behavior.smartAlarmMinutes)) for both")
-            }
-            .buttonStyle(.plGhost)
-        }
-        if behavior.smartAlarmEnabled {
+        if strapOn {
             if !WindDownNudge.perDayWakeOverrides.isEmpty {
                 Button { state.sheet = .route(.alarms) } label: { Text(verbatim: "Some days have their own strap time. See them") }.buttonStyle(.plGhost)
             }
@@ -102,18 +131,12 @@ struct PLAlarmSheet: View {
 
     // MARK: Changes
 
-    private var time: Binding<Date> {
-        Binding(get: { Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: Date()) ?? Date() },
+    private func time(_ minutes: Binding<Int>) -> Binding<Date> {
+        Binding(get: { Calendar.current.date(bySettingHour: minutes.wrappedValue / 60, minute: minutes.wrappedValue % 60, second: 0, of: Date()) ?? Date() },
                 set: { d in
                     let c = Calendar.current.dateComponents([.hour, .minute], from: d)
-                    setTime((c.hour ?? 7) * 60 + (c.minute ?? 0))
+                    minutes.wrappedValue = (c.hour ?? 7) * 60 + (c.minute ?? 0)
                 })
-    }
-
-    private func setTime(_ minutes: Int) {
-        behavior.smartAlarmMinutes = minutes
-        phoneMinutes = minutes
-        changed()
     }
 
     private func toggle(_ day: Int) {
@@ -125,29 +148,12 @@ struct PLAlarmSheet: View {
         changed()
     }
 
-    private func setAll(_ value: Bool) {
-        if value { behavior.smartAlarmMinutes = minutes; phoneMinutes = minutes }
-        behavior.smartAlarmEnabled = value
-        phoneOn = value && PhoneAlarm.isSupported
-        changed()
-    }
-
-    private func setStrap(_ value: Bool) {
-        // Turned on beside the phone, it takes the phone's time rather than an old one of its own.
-        if value { behavior.smartAlarmMinutes = minutes }
-        behavior.smartAlarmEnabled = value
-        changed()
-    }
-
-    private func setPhone(_ value: Bool) {
-        if value { phoneMinutes = minutes }
-        phoneOn = value
-        changed()
-    }
-
     private func changed() {
         UserDefaults.standard.set(behavior.smartAlarmWeekdays.sorted(), forKey: PhoneAlarm.weekdaysKey)
+        // A snooze or an early wake-up still to come belongs to the old settings.
+        StrapSnooze.cancel()
+        model.clearStrapAlarmOnce()
         model.applySmartAlarm()
-        PhoneAlarm.shared.settingsChanged()
+        PhoneAlarm.shared.edited()
     }
 }
