@@ -237,9 +237,20 @@ struct LiquidScaffoldSky: View {
     // draws it identically — seamless across tabs including More.
     @ObservedObject private var backgroundStore = BackgroundImageStore.shared
 
+    private static var usesGrid: Bool {
+        #if os(iOS)
+        return true
+        #else
+        return false
+        #endif
+    }
+
     var body: some View {
         if backgroundStore.isActive {
             BackgroundImageBackdrop()
+        } else if Self.usesGrid {
+            // Pulse Lab's iPhone screens sit on the notebook grid their stack already draws.
+            EmptyView()
         } else if showDayCycleBackground {
             LiquidSkyStatic(hour: nil, settleStrength: skyBehindCards ? 0.78 : 1)
                 .frame(maxWidth: .infinity, maxHeight: skyBehindCards ? .infinity : nil)

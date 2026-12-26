@@ -1201,6 +1201,12 @@ final class Repository: ObservableObject {
         return byTs.values.sorted { $0.ts < $1.ts }
     }
 
+    /// When the newest stored heart rate sample from the active strap was recorded.
+    func latestHeartRateTs() async -> Int? {
+        guard let store = await ensureStore() else { return nil }
+        return try? await store.latestHRSampleTs(deviceId: deviceId)
+    }
+
     /// The most recent banked battery reading, for the stale-battery warning (#2556).
     ///
     /// Reads the ACTIVE device id rather than the union: a battery reading belongs to the strap that sent

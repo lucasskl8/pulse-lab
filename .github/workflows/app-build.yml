@@ -4,7 +4,8 @@
 # NOOP stays anonymous), so it isn't exercised on a device by the maintainer. This job
 # compiles both app targets on every relevant change so a shared-code change can't
 # silently break iOS (or regress macOS). It is anonymity-safe: CODE_SIGNING_ALLOWED=NO,
-# no secrets, no signing identity, no artifacts uploaded — it only checks that it builds.
+# no secrets, no signing identity, no app uploaded — it checks that it builds, and keeps simulator
+# screenshots filled with demo data.
 # (The shipped macOS .app is still produced and anonymized by hand; this is a compile gate.)
 name: App build (macOS + iOS)
 
@@ -74,13 +75,14 @@ jobs:
         include:
           # Intel runners: the Apple-silicon pool had no capacity from Dec 23 and cancelled every job.
           # Same Xcode and SDK versions, separate pool (see fork-testing-build.yml).
+          # macos-26-intel for both legs: macos-15-intel handed out no machine at all on Dec 24.
           # #51: the macOS build must be universal — 'platform=macOS' on an Apple-Silicon runner thins to
           # arm64-only. Use the generic destination + explicit ARCHS so this CI verify catches an x86_64
           # break at PR time (matches the release/testing workflows).
           - scheme: Strand
             destination: 'generic/platform=macOS'
             extra_args: 'ARCHS="x86_64 arm64" ONLY_ACTIVE_ARCH=NO'
-            runner: macos-15-intel
+            runner: macos-26-intel
           # iOS needs the iOS 26 SDK (Liquid Glass's `glassEffect`, landed 2026-07-07) which macos-15's
           # default Xcode doesn't ship — matches the runner fork-testing-build.yml / fork-release.yml
           # already use for their NOOPiOS legs. macos-15 stays correct for the macOS/Strand leg above.
@@ -132,6 +134,66 @@ jobs:
           -destination '${{ matrix.destination }}' ${{ matrix.extra_args }}
           CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
           build
+
+      # Pictures of every Pulse Lab tab, filled with the app's own demo data, so a layout can be looked at
+      # without a Mac. A picture that fails to come out never fails the build: this is for eyes, not a gate.
+      - name: Screenshot every tab
+        if: matrix.scheme == 'NOOPiOS'
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          APP=$(xcodebuild -scheme NOOPiOS -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -showBuildSettings -json 2>/dev/null \
+            | python3 -c 'import json,sys; s=[t["buildSettings"] for t in json.load(sys.stdin) if t["target"]=="NOOPiOS"][0]; print(s["TARGET_BUILD_DIR"]+"/"+s["FULL_PRODUCT_NAME"])')
+          BUNDLE=$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for r in sorted(d) if "iOS" in r for x in d[r] if x["name"].startswith("iPhone")][-1])')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          # The first launch only fills the demo data in.
+          xcrun simctl launch "$UDID" "$BUNDLE" --demo-seed
+          sleep 45
+          for tab in today sleep food ski gym trends lab; do
+            xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab "$tab"
+            sleep 15
+            xcrun simctl io "$UDID" screenshot "shots/$tab.png"
+            xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab "$tab" --pl-end
+            sleep 20
+            xcrun simctl io "$UDID" screenshot "shots/$tab-end.png"
+          done
+          # Before the alarm screen, whose permission prompt covers every later picture.
+          xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab lab --pl-open pairing -selectedWhoopModel "WHOOP 5.0 / MG"
+          sleep 15
+          xcrun simctl io "$UDID" screenshot shots/open-pairing.png
+          xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab today --pl-day-one
+          sleep 15
+          xcrun simctl io "$UDID" screenshot shots/day-one.png
+          for screen in alarm plan strap more; do
+            xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab lab --pl-open "$screen" -behavior.smartAlarmEnabled "<true/>" -pulselab.phoneAlarm.enabled "<true/>" -pulselab.phoneAlarm.minutes "<integer>450</integer>" -pulselab.smartWake.windowMinutes "<integer>30</integer>"
+            sleep 15
+            xcrun simctl io "$UDID" screenshot "shots/open-$screen.png"
+          done
+      # The same pictures, small, as text in the log: the log can be read where artifact downloads can't.
+      - name: Screenshots in the log
+        if: matrix.scheme == 'NOOPiOS'
+        continue-on-error: true
+        run: |
+          for f in shots/*.png; do
+            sips -s format jpeg -s formatOptions 70 --resampleWidth 520 "$f" --out "${f%.png}.jpg" >/dev/null
+            echo "SHOT-BEGIN $(basename "${f%.png}")"
+            base64 -b 1000 -i "${f%.png}.jpg"
+            echo "SHOT-END"
+          done
+      - name: Keep the screenshots
+        if: always() && matrix.scheme == 'NOOPiOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulse-lab-screens
+          path: shots
+          if-no-files-found: ignore
+          retention-days: 14
 
       # Run the app-target unit tests (StrandTests, wired into the Strand scheme's test action in
       # project.yml). ONLY the macOS/Strand leg: StrandTests is hosted in the macOS app; the NOOPiOS

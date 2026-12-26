@@ -450,18 +450,27 @@ struct AddDeviceWizard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frostedCardSurface(cornerRadius: 14)
 
-                Button {
-                    startScan(for: type)
-                    step = .pick
-                } label: {
-                    Label("Scan", systemImage: "dot.radiowaves.left.and.right")
-                        .font(StrandFont.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                if type == .whoop5mg {
+                    PairingModeGuide {
+                        startScan(for: type)
+                        step = .pick
+                    }
+                    .padding(16)
+                    .frostedCardSurface(cornerRadius: 14)
+                } else {
+                    Button {
+                        startScan(for: type)
+                        step = .pick
+                    } label: {
+                        Label("Scan", systemImage: "dot.radiowaves.left.and.right")
+                            .font(StrandFont.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(StrandPalette.accent)
+                    .accessibilityLabel("Scan for \(typeTitle(type))")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(StrandPalette.accent)
-                .accessibilityLabel("Scan for \(typeTitle(type))")
             }
         }
     }
@@ -478,7 +487,6 @@ struct AddDeviceWizard: View {
         case .whoop5mg:
             return [
                 String(localized: "WHOOP 5.0 / MG bonds to one device at a time. Unpair it from the official WHOOP app first."),
-                String(localized: "Put the band into pairing mode, on your wrist and awake."),
                 String(localized: "NOOP will look for it nearby."),
             ]
         case .hrStrap:
@@ -914,7 +922,7 @@ struct AddDeviceWizard: View {
             Text("We could not take over this ring.")
                 .font(StrandFont.headline)
                 .foregroundStyle(StrandPalette.textPrimary)
-            Text(model.ouraNeedsPairing ?? "The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation NOOP cannot adopt yet. The ring is not bricked: re-pair it in the Oura app to recover it. You can still use file import.")
+            Text(model.ouraNeedsPairing ?? "The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation Pulse Lab cannot adopt yet. The ring is not bricked: re-pair it in the Oura app to recover it. You can still use file import.")
                 .font(StrandFont.subhead)
                 .foregroundStyle(StrandPalette.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

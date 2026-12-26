@@ -919,6 +919,10 @@
       "WHOOP Blue"
     ],
     [
+      "Packages/StrandDesign/Sources/StrandDesign/BrandMark.swift",
+      "Pulse Lab"
+    ],
+    [
       "Packages/StrandDesign/Sources/StrandDesign/ChartHover.swift",
       "\\(value), \\(label!)"
     ],
@@ -972,7 +976,7 @@
     ],
     [
       "Strand/Data/DataBackup.swift",
-      "the NOOP database failed its integrity check (SQLite reports: \\(DatabaseIntegrity.readableComplaint(complaint))). A backup of it would not restore. Export the WHOOP-format CSV (Settings → Export data) to save what's still readable."
+      "the Pulse Lab database failed its integrity check (SQLite reports: \\(DatabaseIntegrity.readableComplaint(complaint))). A backup of it would not restore. Export the WHOOP-format CSV (Settings → Export data) to save what's still readable."
     ],
     [
       "Strand/Data/MetricCatalog.swift",
@@ -1016,7 +1020,7 @@
     ],
     [
       "Strand/Screens/AddDeviceWizard.swift",
-      "The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation NOOP cannot adopt yet. The ring is not bricked: re-pair it in the Oura app to recover it. You can still use file import."
+      "The most common cause is the ring was not fully reset in the Oura app, or the Oura app is still running. Reset the ring again, force-quit Oura, then try once more. If it keeps failing, your ring may be a generation Pulse Lab cannot adopt yet. The ring is not bricked: re-pair it in the Oura app to recover it. You can still use file import."
     ],
     [
       "Strand/Screens/AutomationsView.swift",
@@ -1072,11 +1076,7 @@
     ],
     [
       "Strand/Screens/BackupSyncView.swift",
-      "Backups will be saved inside NOOP. Open the Files app → On My iPhone → NOOP → Backups to see them, or drag that folder into iCloud Drive to read it on your Mac. To use a different folder later, tap Change folder."
-    ],
-    [
-      "Strand/Screens/BackupSyncView.swift",
-      "NOOP didn't get a folder back from the picker. If the Open button won't do anything, tap \\\"Use NOOP's own folder\\\" below to back up inside NOOP instead — you can read those backups from the Files app."
+      "Backups will be saved inside Pulse Lab. Open the Files app → On My iPhone → Pulse Lab → Backups to see them, or drag that folder into iCloud Drive to read it on your Mac. To use a different folder later, tap Change folder."
     ],
     [
       "Strand/Screens/BackupSyncView.swift",
@@ -1084,11 +1084,15 @@
     ],
     [
       "Strand/Screens/BackupSyncView.swift",
-      "Using NOOP's folder"
+      "Pulse Lab didn't get a folder back from the picker. If the Open button won't do anything, tap \\\"Use Pulse Lab's own folder\\\" below to back up inside Pulse Lab instead — you can read those backups from the Files app."
     ],
     [
       "Strand/Screens/BackupSyncView.swift",
-      "\\(name) is larger than the \\(cap) NOOP restores without asking. You can still restore it from Settings → Backup & restore → Import, which will ask you to confirm."
+      "Using Pulse Lab's folder"
+    ],
+    [
+      "Strand/Screens/BackupSyncView.swift",
+      "\\(name) is larger than the \\(cap) Pulse Lab restores without asking. You can still restore it from Settings → Backup & restore → Import, which will ask you to confirm."
     ],
     [
       "Strand/Screens/BreathingView.swift",
@@ -1392,7 +1396,7 @@
     ],
     [
       "Strand/Screens/ScoringGuideView.swift",
-      "Your cardiovascular load. NOOP turns every second of heart rate into a training-impulse using heart-rate-reserve zones (Karvonen), weights time in harder zones more heavily (Edwards / Banister), and places it on a logarithmic 0-100 scale, so easy days sit low and an all-out day approaches 100, which stays genuinely rare. A long walk with little cardio still counts, through a steps / active-energy floor."
+      "Your cardiovascular load. Pulse Lab turns every second of heart rate into a training-impulse using heart-rate-reserve zones (Karvonen), weights time in harder zones more heavily (Edwards / Banister), and places it on a logarithmic 0-100 scale, so easy days sit low and an all-out day approaches 100, which stays genuinely rare. A long walk with little cardio still counts, through a steps / active-energy floor."
     ],
     [
       "Strand/Screens/SettingsView.swift",
@@ -1408,7 +1412,7 @@
     ],
     [
       "Strand/Screens/SettingsView.swift",
-      "Deep data is on — open NOOP near your strap and let it sync its motion history (a full first-run sync can take a while). Once a day or two of motion lands, your step estimate and the calibration below fill in."
+      "Deep data is on — open Pulse Lab near your strap and let it sync its motion history (a full first-run sync can take a while). Once a day or two of motion lands, your step estimate and the calibration below fill in."
     ],
     [
       "Strand/Screens/SettingsView.swift",
@@ -1420,11 +1424,11 @@
     ],
     [
       "Strand/Screens/SettingsView.swift",
-      "Open NOOP near the strap and let WHOOP 5/MG history finish syncing. The step estimate and calibration fill in once enough stored motion has arrived; the legacy R22 experiment is not required."
+      "Open Pulse Lab near the strap and let WHOOP 5/MG history finish syncing. The step estimate and calibration fill in once enough stored motion has arrived; the legacy R22 experiment is not required."
     ],
     [
       "Strand/Screens/SettingsView.swift",
-      "Saved to \\(url.lastPathComponent). Your database is \\(size), over the \\(cap) NOOP restores without asking — the backup is complete and valid, and restoring it will ask you to confirm once."
+      "Saved to \\(url.lastPathComponent). Your database is \\(size), over the \\(cap) Pulse Lab restores without asking — the backup is complete and valid, and restoring it will ask you to confirm once."
     ],
     [
       "Strand/Screens/SettingsView.swift",
@@ -1436,7 +1440,7 @@
     ],
     [
       "Strand/Screens/SettingsView.swift",
-      "We're not seeing motion from your WHOOP 5.0 / MG yet. Keep NOOP connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs."
+      "We're not seeing motion from your WHOOP 5.0 / MG yet. Keep Pulse Lab connected and let strap history finish syncing; the experimental R22 flags are not required. Account or Apple Health imports do not contain the raw strap motion this estimate needs."
     ],
     [
       "Strand/Screens/SettingsView.swift",
@@ -1444,7 +1448,7 @@
     ],
     [
       "Strand/Screens/SettingsView.swift",
-      "\\(name) is larger than the \\(cap) NOOP restores without asking. That limit guards against a malicious archive expanding to fill this \\(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again."
+      "\\(name) is larger than the \\(cap) Pulse Lab restores without asking. That limit guards against a malicious archive expanding to fill this \\(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again."
     ],
     [
       "Strand/Screens/SleepDebtLedgerCard.swift",
@@ -1460,7 +1464,7 @@
     ],
     [
       "Strand/Screens/SleepView.swift",
-      "Removes this recorded sleep and recomputes the day without it. NOOP won't re-detect sleep in this window. You can undo for a few seconds after."
+      "Removes this recorded sleep and recomputes the day without it. Pulse Lab won't re-detect sleep in this window. You can undo for a few seconds after."
     ],
     [
       "Strand/Screens/SleepView.swift",
@@ -1472,7 +1476,7 @@
     ],
     [
       "Strand/Screens/SleepView.swift",
-      "Sleep deleted. NOOP won't detect sleep between \\(clockTime(banner.displayStart)) and \\(clockTime(banner.windowEnd)) again."
+      "Sleep deleted. Pulse Lab won't detect sleep between \\(clockTime(banner.displayStart)) and \\(clockTime(banner.windowEnd)) again."
     ],
     [
       "Strand/Screens/SleepView.swift",
@@ -1604,7 +1608,7 @@
     ],
     [
       "Strand/Screens/TestCentreView.swift",
-      "\\(identity). Logs this to the strap log on each connect, so a Polar bug report shows the model NOOP resolved your strap to."
+      "\\(identity). Logs this to the strap log on each connect, so a Polar bug report shows the model Pulse Lab resolved your strap to."
     ],
     [
       "Strand/Screens/TestCentreView.swift",
@@ -1764,10 +1768,6 @@
     ],
     [
       "Strand/Screens/WorkoutsView.swift",
-      "\\(grouped(k)) kcal"
-    ],
-    [
-      "Strand/Screens/WorkoutsView.swift",
       "no Effort recorded"
     ],
     [
@@ -1785,6 +1785,606 @@
     [
       "Strand/System/CoachBriefScheduler.swift",
       "Today's coaching brief"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "F"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "S"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "Some days have their own strap time. See them"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "T"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "The strap buzz can miss a night, so keep the phone on when it matters."
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "The strap isn't connected. It gets this alarm the next time it connects."
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "\\(title) time"
+    ],
+    [
+      "StrandiOS/PulseLab/PLComponents.swift",
+      "No data for this period yet."
+    ],
+    [
+      "StrandiOS/PulseLab/PLComponents.swift",
+      "Recovery "
+    ],
+    [
+      "StrandiOS/PulseLab/PLComponents.swift",
+      "not available"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Add another food"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Add as \\(PLMeal(date: date).rawValue)"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Barcode scanning isn't available on this iPhone. Type the food instead."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Calorie estimates are approximate: a photo can't see oil, sauce or exact portions, so check the grams."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Done talking"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Finding foods…"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Food"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "From library"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "How much of the pack did you eat?"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Listening…"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Log what you eat and this tells you what is missing for the day you had."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Matches an average \\(perWeek < 0 ? \"deficit\" : \"surplus\") of about \\(PLFormat.int((abs(perWeek) * 7700 / 7 / 10).rounded() * 10)) kcal a day. Weigh-ins come from Apple Health."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Pick a part, or type the grams."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Retake"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Say it"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Say what you ate with amounts, like “200 g chicken and rice”."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Scan another"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Search packaged foods online"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Shows up after a week of weigh-ins from Apple Health."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Snap meal"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Start talking"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Take a photo"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "The pack size isn't in the food database. Type it from the label, or just type what you ate."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Type a food"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Your meal photo"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Your phone looks at the photo and guesses the foods. The photo never leaves it."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "\\(PLFormat.int(e.grams)) g · \\(PLFormat.int(e.kcal)) kcal · P \\(Int(e.protein.rounded())) C \\(Int(e.carbs.rounded())) F \\(Int(e.fat.rounded()))"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "\\(PLFormat.int(food.kcalPer100)) kcal / 100 g"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "\\(PLFormat.int(found.kcalPer100)) kcal · P \\(Int(found.proteinPer100.rounded())) C \\(Int(found.carbsPer100.rounded())) F \\(Int(found.fatPer100.rounded())) per 100 g · from the label"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "\\(line.food.name) grams"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "\\(title), grams"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "· P \\(Int(p.rounded())) C \\(Int(c.rounded())) F \\(Int(f.rounded())) g · approximate"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "“\\(voice.partialTranscript)”"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "%.2f km"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "/km"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Add an exercise"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Add exercises"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Add exercises or edit"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "All plans and history"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Another workout is running. Finish it first."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Coach link"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Edit or change plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Edit this plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Finish run"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Ghost"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Log the last set by voice"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "New plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "New run"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "No clear sets in this workout's heart rate."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "On"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Open full log or finish"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Pick from classic exercises, start from a ready-made plan, or open a link from your coach."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Rest ends after \\(PLFormat.clock(restSeconds)), whatever the plan says."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Rest ends after the time planned for each exercise."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Rest ends when your heart rate is back within 5 bpm of where the set started (at least 30 s, at most 4 min)."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Runs on the phone's GPS, so take the phone with you. You can lock the screen."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Start run"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "The strap buzzes at every work and rest change."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "This plan has no exercises yet."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Two beeps when you're too slow, one when you're too fast, then 30 s quiet."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "\\(engine.sets.count) sets done"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "\\(sets) sets found automatically from your heart rate, \\(surges.count - sets) surges set aside as walking or outside the main block. Counts are unvalidated estimates."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "heartRate"
+    ],
+    [
+      "StrandiOS/PulseLab/PLLabView.swift",
+      "And at the top of your Home Screen. When off, it is still recorded."
+    ],
+    [
+      "StrandiOS/PulseLab/PLLabView.swift",
+      "Heart rate on Lock Screen"
+    ],
+    [
+      "StrandiOS/PulseLab/PLLabView.swift",
+      "Look deeper"
+    ],
+    [
+      "StrandiOS/PulseLab/PLLabView.swift",
+      "More tools"
+    ],
+    [
+      "StrandiOS/PulseLab/PLLabView.swift",
+      "Show me around"
+    ],
+    [
+      "StrandiOS/PulseLab/PLLabView.swift",
+      "Your data"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Add \\(chosen.count) exercise\\(chosen.count == 1 ? \"\" : \"s\")"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Add exercises"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Already in this plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Create your own exercise"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Create “\\(typed)”"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Delete plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Delete this plan? Workouts you already logged stay."
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Exercise name"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Main muscle, if you want it counted in your training per muscle."
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Name, for example Sled push"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Name, for example Upper body"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Pick exercises"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Plan name"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Save plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLPlanSheet.swift",
+      "Start from a ready-made plan and change it, or pick exercises one by one."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "Built on NOOP. Copyright 2026 NoopApp. Pulse Lab is a modified version of NOOP (github.com/ryanbr/noop), used under the PolyForm Noncommercial License 1.0.0. Pulse Lab is free and noncommercial, and comes with no warranty."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "Copy summary"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "Ideas from OpenStrap. Packaged food data from Open Food Facts. Fonts: Inter and JetBrains Mono, SIL Open Font License. Not a medical device, and not affiliated with WHOOP or Oura."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "Import a plan file instead"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "NOOP on GitHub"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "Pulse Lab reads your strap over Bluetooth and computes everything on your phone. It has no account, no server and no tracking."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "Pulse Lab source code"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "Read the licence"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "Share the coach page"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSheets.swift",
+      "These copy the text and open the app. You paste it yourself."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "High up: your day reached \\(PLFormat.int(top)) m. Heart rate runs higher for the same effort at altitude, so this day's strain reads a little high. The note explains your numbers, it never changes them."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "Lifts are found from the strap alone: long, still stretches at a steady heart rate between bursts of movement."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "No GPS was recorded on this day, so there is no route, speed or vertical."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "No ski day yet. Wear the strap on the slopes and your runs, lifts and breaks show up here after it syncs."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "Open Ghost run"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "Run against a ghost that holds your goal pace, with beeps when you drift off it. It works for running for now: skiing against your own best run still needs building."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "Ski day timeline"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "Tap Record before your first lift. GPS runs with the screen off and stays on the phone; climbs mark lifts, speed gives max speed, descent gives vertical."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "\\(PLFormat.int(Double(recorder.fixCount))) GPS points so far. You can lock your phone."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "\\(result.active.count) blocks"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSkiView.swift",
+      "● Recording ski day… tap to stop"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSleepView.swift",
+      "First two hours close to your usual \\(Int(usual.rounded())) bpm, or below it. That is a good sign for recovery."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSleepView.swift",
+      "No heart rate for this night."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSleepView.swift",
+      "No staged sleep for this night."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSleepView.swift",
+      "Sleep stages through the night"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSleepView.swift",
+      "Your first two hours ran \\(Int((early - usual).rounded())) bpm above your usual \\(Int(usual.rounded())). A high start to the night often goes with a lower recovery next morning."
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Close the WHOOP app first, then follow these steps."
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Looking for your strap…"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Pair or change strap"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Reconnect"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrap.swift",
+      "Won't connect? Use pairing mode"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrava.swift",
+      "Requires a paid Strava plan."
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrava.swift",
+      "Share for Strava (free file)"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrava.swift",
+      "Strava"
+    ],
+    [
+      "StrandiOS/PulseLab/PLStrava.swift",
+      "The file could not be written. Check the free space on your phone."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Ask your own AI"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Check BPM"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Fills in through the day while you wear the strap."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Gaps are sleep, movement or too few readings."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Packs your last 7 days into a short summary you paste into ChatGPT, Claude or Gemini. No API key, nothing is sent by itself."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Today's advice"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "\\(WorkoutSource.displaySport(row.sport)) · \\(row.minutes) min · \\(PLFormat.time(row.startTs))"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "zones from your max \\(Int(profile.hrMax)) bpm"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      " over \\(heart.count) nights. "
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "A link in your own data, not proof that one causes the other. Early-night heart rate is also part of what recovery measures."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "Explore every metric"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "Heart rate in your first two hours of sleep vs next-morning recovery: "
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "Make a recap image"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "My week, \\(weekLabel(start))"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "Needs 10 nights with recovery to compare. You have \\(heart.count) so far."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "Open \\(PLFormat.date(picked.0.date, \"EEEE d MMM\")) in Today"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "Pulse Lab"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "d MMMM"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTrendsView.swift",
+      "r = "
+    ],
+    [
+      "StrandiOSWidgets/PhoneAlarmLiveActivity.swift",
+      "Alarm snoozed"
     ],
     [
       "StrandiOSWidgets/StressWidget.swift",
