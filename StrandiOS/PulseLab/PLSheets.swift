@@ -131,7 +131,7 @@ struct PLAboutSheet: View {
         PLSheetPage(title: "About Pulse Lab", subtitle: "Version \(version)") {
             HStack { Spacer(); BrandMark(size: 96); Spacer() }
             Text(verbatim: "Pulse Lab reads your strap over Bluetooth and computes everything on your phone. It has no account, no server and no tracking.").plNote()
-            Text(verbatim: "Built on NOOP. Copyright 2026 NoopApp. Pulse Lab is a modified version of NOOP (github.com/ryanbr/noop), used under the PolyForm Noncommercial License 1.0.0. Pulse Lab is free and noncommercial, and comes with no warranty.").plNote()
+            Text(verbatim: "Built on NOOP. Copyright 2026 NoopApp. Some strap fixes come from NOOP Forge (github.com/DX23876/noop_forge). Copyright 2026 DX23876. Pulse Lab is a modified version of NOOP (github.com/ryanbr/noop), used under the PolyForm Noncommercial License 1.0.0. Pulse Lab is free and noncommercial, and comes with no warranty.").plNote()
             Link(destination: URL(string: "https://github.com/ryanbr/noop")!) { Text(verbatim: "NOOP on GitHub") }.buttonStyle(.plGhost)
             Link(destination: URL(string: "https://polyformproject.org/licenses/noncommercial/1.0.0")!) { Text(verbatim: "Read the licence") }.buttonStyle(.plGhost)
             Link(destination: URL(string: "https://github.com/lucasskl8/pulse-lab")!) { Text(verbatim: "Pulse Lab source code") }.buttonStyle(.plGhost)
