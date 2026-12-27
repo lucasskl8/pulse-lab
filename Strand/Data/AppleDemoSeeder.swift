@@ -139,6 +139,13 @@ enum AppleDemoSeeder {
                 stagesJSON: segmentsJSON(onset: onset, deep: deep, rem: rem, light: light,
                                          awakeMin: Double(disturbances) * 1.6)))
 
+            // --- one short nap, yesterday ---
+            if i == DAYS - 2 {
+                let nap = Int(date.timeIntervalSince1970) + 14 * 3600 + 10 * 60
+                sleeps.append(CachedSleepSession(startTs: nap, endTs: nap + 35 * 60, efficiency: nil, restingHr: nil, avgHrv: nil,
+                                                 stagesJSON: segmentsJSON(onset: nap, deep: 0, rem: 0, light: 32, awakeMin: 3)))
+            }
+
             // --- long-format extras (body composition) under my-whoop ---
             weight += gauss(&rng, -0.02, 0.18)
             series.append(MetricPoint(day: day, key: "weightKg", value: round2(weight)))
@@ -157,6 +164,7 @@ enum AppleDemoSeeder {
 
             // --- Apple Health daily aggregate ---
             let steps = Int(gauss(&rng, 8500.0, 2600.0).clamped(1200.0, 19000.0))
+            series.append(MetricPoint(day: day, key: "steps_est", value: Double(steps)))
             appleRows.append(AppleDaily(
                 day: day, steps: steps,
                 activeKcal: round1((Double(steps) * 0.045 + Double(nWorkouts) * 220).clamped(120.0, 1400.0)),

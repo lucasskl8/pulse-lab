@@ -1815,6 +1815,22 @@
       "\\(title) time"
     ],
     [
+      "StrandiOS/PulseLab/PLBodyClockView.swift",
+      "Rough check: the rise and fall of your heart rate over two weeks fits waking around \\(PLBodyClockSection.clock(wake))."
+    ],
+    [
+      "StrandiOS/PulseLab/PLBodyClockView.swift",
+      "Set my alarm"
+    ],
+    [
+      "StrandiOS/PulseLab/PLBodyClockView.swift",
+      "Tomorrow's times are worked out again from how you really slept. This is general advice about light and sleep, not medical advice."
+    ],
+    [
+      "StrandiOS/PulseLab/PLBodyClockView.swift",
+      "\\(left) more \\(left == 1 ? \"night\" : \"nights\") with the strap and this shows when your body is used to sleeping, and what to change to move it."
+    ],
+    [
       "StrandiOS/PulseLab/PLComponents.swift",
       "No data for this period yet."
     ],
@@ -1828,7 +1844,19 @@
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
+      " · \\(meal.times) times"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Add a past meal"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
       "Add another food"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Add as "
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
@@ -1848,11 +1876,27 @@
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
+      "EEE d MMM"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Eat again"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Eaten"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
       "Finding foods…"
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
       "Food"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Forgot to log something?"
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
@@ -1876,7 +1920,15 @@
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
+      "Meals you log show up here with their photo, so you can add them again in one tap."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
       "Pick a part, or type the grams."
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Pick its photo or type it, then set when you ate it."
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
@@ -1897,6 +1949,10 @@
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
       "Search packaged foods online"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "Search your meals"
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
@@ -1928,7 +1984,7 @@
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
-      "Your phone looks at the photo and guesses the foods. The photo never leaves it."
+      "Your phone looks at the photo and guesses the foods. The photo is kept with the meal and never leaves your phone."
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
@@ -1941,6 +1997,10 @@
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
       "\\(PLFormat.int(found.kcalPer100)) kcal · P \\(Int(found.proteinPer100.rounded())) C \\(Int(found.carbsPer100.rounded())) F \\(Int(found.fatPer100.rounded())) per 100 g · from the label"
+    ],
+    [
+      "StrandiOS/PulseLab/PLFoodView.swift",
+      "\\(PLFormat.int(meal.kcal)) kcal · \\(PLFormat.date(meal.date, \"EEE d MMM\"))"
     ],
     [
       "StrandiOS/PulseLab/PLFoodView.swift",
@@ -2105,6 +2165,50 @@
     [
       "StrandiOS/PulseLab/PLLabView.swift",
       "Your data"
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      " · added by you"
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      " · detected"
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "Did you nap here?"
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "Fell asleep"
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "Log a nap"
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "Naps of 90 minutes or more are added by themselves. Shorter ones look a lot like sitting still, so Pulse Lab asks you first. This needs the strap on and synced."
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "None recorded."
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "That nap could not be saved."
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "Until \\(PLFormat.time(span.upperBound))."
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "Yes, add it"
+    ],
+    [
+      "StrandiOS/PulseLab/PLNapsView.swift",
+      "\\(window(span)) · \\(PLFormat.hm(minutes(span))). You were still and your heart rate dropped."
     ],
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",
@@ -2316,11 +2420,19 @@
     ],
     [
       "StrandiOS/PulseLab/PLTodayView.swift",
+      "Daily goal"
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
       "Fills in through the day while you wear the strap."
     ],
     [
       "StrandiOS/PulseLab/PLTodayView.swift",
       "Gaps are sleep, movement or too few readings."
+    ],
+    [
+      "StrandiOS/PulseLab/PLTodayView.swift",
+      "Goal \\(PLFormat.int(Double(goal)))"
     ],
     [
       "StrandiOS/PulseLab/PLTodayView.swift",

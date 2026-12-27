@@ -35,12 +35,23 @@ final class PLState: ObservableObject {
     /// Current step of the guided tour, nil when it isn't running.
     @Published var guide: Int?
 
+    @Published var sleepSection = SleepSection.night
+    @Published var foodSection = FoodSection.day
+
     enum GymMode { case lift, run }
+    enum SleepSection { case night, naps, clock }
+    enum FoodSection { case day, past }
 
     @Published private(set) var workouts: [WorkoutRow] = []
     @Published private(set) var sleepPerformance: [String: Double] = [:]
     @Published private(set) var vo2max: Double?
     @Published private(set) var nights: [String: Night] = [:]
+    /// Sleep outside the main night, by the day it ended on, oldest first.
+    @Published private(set) var naps: [String: [CachedSleepSession]] = [:]
+    /// Every recorded stretch of sleep, naps included.
+    @Published private(set) var sleepSpans: [Range<Int>] = []
+    /// Steps worked out from movement, for a strap that doesn't count them.
+    @Published private(set) var stepsEstimate: [String: Double] = [:]
     /// Average heart rate over the first two hours of sleep, by the day the night ends on.
     @Published private(set) var earlyNightHR: [String: Double] = [:]
 
@@ -72,13 +83,24 @@ final class PLState: ObservableObject {
 
         let sessions = await repo.allSleepSessions()
         let midsleep = await repo.habitualMidsleepSec()
+        stepsEstimate = Dictionary(await repo.exploreSeries(key: "steps_est", source: "my-whoop").map { ($0.day, $0.value) },
+                                   uniquingKeysWith: { _, b in b })
+        sleepSpans = sessions.filter { $0.endTs > $0.effectiveStartTs }.map { $0.effectiveStartTs..<$0.endTs }
         var merged: [String: Night] = [:]
+        var short: [String: [CachedSleepSession]] = [:]
         for group in SleepModel.navDays(navSessions: sessions) {
             guard let end = group.last?.endTs,
                   let night = SleepModel.mergeDay(group, habitualMidsleepSec: midsleep, motionByStart: [:]) else { continue }
-            merged[Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(end)))] = night
+            let key = Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval(end)))
+            // A day with naps only has no night to show.
+            if group.allSatisfy({ NapFinder.isNap(start: $0.effectiveStartTs, end: $0.endTs) }) { short[key] = group; continue }
+            merged[key] = night
+            let main = night.mainGroupStarts
+            let rest = group.filter { !main.contains($0.startTs) }
+            if !rest.isEmpty { short[key] = rest }
         }
         nights = merged
+        naps = short
 
         // Two hours of heart rate for each of the last 60 nights, read once per night.
         var early = earlyNightHR

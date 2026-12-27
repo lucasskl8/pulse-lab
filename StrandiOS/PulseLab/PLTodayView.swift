@@ -21,6 +21,7 @@ struct PLTodayView: View {
             if state.dayOffset == 0 { PLAdviceCard(advice: PLAdvice(metric: metric, estimate: estimate)) }
             PLRecoveryRing(score: metric?.recovery ?? estimate?.score, note: estimate.map(note))
             scores(metric)
+            PLStepsCard(steps: metric?.steps.map(Double.init), estimate: state.stepsEstimate[state.dayKey])
             if state.dayOffset == 0 { PLStrapRow() }
             HStack(alignment: .top, spacing: PL.gap) {
                 PLBigCard(title: "HRV", value: metric?.avgHrv.map { PLFormat.int($0) } ?? "–", unit: "ms",
@@ -38,11 +39,7 @@ struct PLTodayView: View {
             }
             if state.dayOffset == 0 { PLStressCard() }
             ForEach(workouts, id: \.startTs) { PLWorkoutRow(row: $0) }
-            HStack(alignment: .top, spacing: PL.gap) {
-                PLBigCard(title: "Steps", value: metric?.steps.map { PLFormat.int(Double($0)) } ?? "–")
-                PLBigCard(title: "Breathing", value: metric?.respRateBpm.map { PLFormat.one($0) } ?? "–", unit: "/min")
-            }
-            .fixedSize(horizontal: false, vertical: true)
+            PLBigCard(title: "Breathing", value: metric?.respRateBpm.map { PLFormat.one($0) } ?? "–", unit: "/min")
             if state.dayOffset == 0 { PLBPMCard() }
             aiCard.id("guide-ai")
         }
@@ -157,6 +154,51 @@ struct PLAdviceCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .plSurface(border: advice.color.opacity(0.55))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The day's steps against a goal the wearer picks.
+struct PLStepsCard: View {
+    let steps: Double?
+    /// Used only when the strap didn't count.
+    let estimate: Double?
+    @AppStorage("pulselab.stepGoal") private var goal = 8000
+
+    var body: some View {
+        let value = steps ?? estimate
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(verbatim: "Steps").font(PL.font(13.5, .semibold)).foregroundStyle(PL.mute)
+                Spacer(minLength: 8)
+                Menu {
+                    Picker(selection: $goal) {
+                        ForEach([5000, 6000, 8000, 10_000, 12_000, 15_000], id: \.self) { Text(verbatim: PLFormat.int(Double($0))).tag($0) }
+                    } label: { Text(verbatim: "Daily goal") }
+                } label: {
+                    Text(verbatim: "Goal \(PLFormat.int(Double(goal)))").font(PL.font(13.5, .semibold)).foregroundStyle(PL.mint)
+                }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(verbatim: value.map { (steps == nil ? "~" : "") + PLFormat.int($0) } ?? "–").font(PL.font(30, .bold)).tracking(-0.6).foregroundStyle(PL.ink)
+                Text(verbatim: detail(value)).font(PL.font(13)).foregroundStyle(PL.mute)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(PL.track)
+                    Capsule().fill(PL.mint).frame(width: geo.size.width * min(1, max(0, (value ?? 0) / Double(goal))))
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+        }
+        .padding(.vertical, 14).padding(.horizontal, 15)
+        .plSurface()
+    }
+
+    private func detail(_ value: Double?) -> String {
+        guard let value else { return "Counts while you wear the strap" }
+        let left = Double(goal) - value
+        return (left > 0 ? "\(PLFormat.int(left)) to go" : "Goal reached") + (steps == nil ? " · estimate" : "")
     }
 }
 

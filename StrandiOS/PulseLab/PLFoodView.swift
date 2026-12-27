@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import PhotosUI
 import StrandDesign
@@ -18,49 +19,15 @@ struct PLFoodView: View {
     enum Adding: String, Identifiable { case photo, voice, barcode, search; var id: String { rawValue } }
 
     var body: some View {
-        let entries = store.entries(on: state.day)
-        let metric = state.metric(repo)
-        let total = PLMacros(entries: entries)
-        let kg = profile.weightKg
-        // A strain of 50 or more counts as a hard day, which raises the protein and carb targets.
-        let hard = (metric?.strain ?? 0) >= 50
-        let protein = kg * (hard ? 2 : 1.6), carbs = kg * (hard ? 6 : 4), fat = kg
-        let burned = metric?.activeKcalEst.flatMap { $0 > 0 ? $0 : nil }
-        PLPage(overline: PLFormat.date(state.day, "EEEE, d MMMM"), title: "Food", refresh: { await repo.refresh() }) {
-            PLStepper(canGoBack: true, canGoForward: state.dayOffset > 0, what: "day") { state.step($0) }
+        PLPage(overline: state.foodSection == .day ? PLFormat.date(state.day, "EEEE, d MMMM") : "Everything you logged", title: "Food", refresh: { await repo.refresh() }) {
+            if state.foodSection == .day { PLStepper(canGoBack: true, canGoForward: state.dayOffset > 0, what: "day") { state.step($0) } }
         } content: {
-            PLCard {
-                PLTiles([.init(PLFormat.int(total.kcal), "Eaten, kcal"), .init(burned.map { PLFormat.int($0) } ?? "–", "Burned, kcal"),
-                         .init(metric?.strain.map { PLFormat.one($0) } ?? "–", "Strain")])
-                Text(verbatim: energySentence(eaten: total.kcal, burned: burned)).plNote()
+            PLSegment(options: [(.day, "Day"), (.past, "Past meals")], selection: $state.foodSection)
+            if state.foodSection == .past {
+                PLPastMeals(date: logDate)
+            } else {
+                dayCards
             }
-            PLCard(title: "Balance", value: "\(hard ? "hard day" : "normal day") · \(Int(kg.rounded())) kg") {
-                if entries.isEmpty {
-                    Text(verbatim: "Log what you eat and this tells you what is missing for the day you had.").plNote()
-                } else {
-                    tip(protein: total.protein, target: protein, hard: hard)
-                    carbTip(total.carbs, target: carbs, hard: hard)
-                    // Before the day is over a big gap only means dinner hasn't happened yet.
-                    if let burned, state.dayOffset > 0 || Calendar.current.component(.hour, from: Date()) >= 21 { calorieTip(total.kcal - burned) }
-                }
-            }
-            weightCard
-            PLCard(title: "Macros", value: "targets from your weight and strain") {
-                PLMacroBar(name: "Protein", value: total.protein, target: protein, color: PL.mint)
-                PLMacroBar(name: "Carbs", value: total.carbs, target: carbs, color: PL.strain)
-                PLMacroBar(name: "Fat", value: total.fat, target: fat, color: PL.warn)
-            }
-            HStack(spacing: 8) {
-                addButton("Snap meal", "camera", .photo, .mint)
-                addButton("Say it", "mic", .voice, .ghost)
-                addButton("Barcode", "barcode.viewfinder", .barcode, .ghost)
-            }
-            Button { adding = .search } label: { Text(verbatim: "Type a food") }.buttonStyle(.plGhost)
-            ForEach(PLMeal.allCases) { meal in
-                let foods = entries.filter { PLMeal(date: $0.date) == meal }.sorted { $0.date < $1.date }
-                if !foods.isEmpty { mealCard(meal, foods) }
-            }
-            Text(verbatim: "Calorie estimates are approximate: a photo can't see oil, sauce or exact portions, so check the grams.").plSmall().padding(.horizontal, 2)
         }
         .sheet(item: $adding) { kind in
             switch kind {
@@ -71,6 +38,60 @@ struct PLFoodView: View {
             }
         }
         .task(id: repo.refreshSeq) { await loadWeights() }
+        #if DEBUG
+        .task {
+            guard CommandLine.arguments.contains("--demo-seed") else { return }
+            store.seedDemo(photo: PLFoodVision.small(UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600)).image { ctx in
+                UIColor(PL.warn).setFill()
+                ctx.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+                UIColor(PL.mint).setFill()
+                ctx.cgContext.fillEllipse(in: CGRect(x: 200, y: 100, width: 400, height: 400))
+            }))
+        }
+        #endif
+    }
+
+    @ViewBuilder private var dayCards: some View {
+        let entries = store.entries(on: state.day)
+        let metric = state.metric(repo)
+        let total = PLMacros(entries: entries)
+        let kg = profile.weightKg
+        // A strain of 50 or more counts as a hard day, which raises the protein and carb targets.
+        let hard = (metric?.strain ?? 0) >= 50
+        let protein = kg * (hard ? 2 : 1.6), carbs = kg * (hard ? 6 : 4), fat = kg
+        let burned = metric?.activeKcalEst.flatMap { $0 > 0 ? $0 : nil }
+        PLCard {
+            PLTiles([.init(PLFormat.int(total.kcal), "Eaten, kcal"), .init(burned.map { PLFormat.int($0) } ?? "–", "Burned, kcal"),
+                     .init(metric?.strain.map { PLFormat.one($0) } ?? "–", "Strain")])
+            Text(verbatim: energySentence(eaten: total.kcal, burned: burned)).plNote()
+        }
+        PLCard(title: "Balance", value: "\(hard ? "hard day" : "normal day") · \(Int(kg.rounded())) kg") {
+            if entries.isEmpty {
+                Text(verbatim: "Log what you eat and this tells you what is missing for the day you had.").plNote()
+            } else {
+                tip(protein: total.protein, target: protein, hard: hard)
+                carbTip(total.carbs, target: carbs, hard: hard)
+                // Before the day is over a big gap only means dinner hasn't happened yet.
+                if let burned, state.dayOffset > 0 || Calendar.current.component(.hour, from: Date()) >= 21 { calorieTip(total.kcal - burned) }
+            }
+        }
+        weightCard
+        PLCard(title: "Macros", value: "targets from your weight and strain") {
+            PLMacroBar(name: "Protein", value: total.protein, target: protein, color: PL.mint)
+            PLMacroBar(name: "Carbs", value: total.carbs, target: carbs, color: PL.strain)
+            PLMacroBar(name: "Fat", value: total.fat, target: fat, color: PL.warn)
+        }
+        HStack(spacing: 8) {
+            addButton("Snap meal", "camera", .photo, .mint)
+            addButton("Say it", "mic", .voice, .ghost)
+            addButton("Barcode", "barcode.viewfinder", .barcode, .ghost)
+        }
+        Button { adding = .search } label: { Text(verbatim: "Type a food") }.buttonStyle(.plGhost)
+        ForEach(PLMeal.allCases) { meal in
+            let foods = entries.filter { PLMeal(date: $0.date) == meal }.sorted { $0.date < $1.date }
+            if !foods.isEmpty { mealCard(meal, foods) }
+        }
+        Text(verbatim: "Calorie estimates are approximate: a photo can't see oil, sauce or exact portions, so check the grams.").plSmall().padding(.horizontal, 2)
     }
 
     /// Now for today; the same clock time on the day being shown for an earlier one.
@@ -166,6 +187,10 @@ struct PLFoodView: View {
 
     private func mealCard(_ meal: PLMeal, _ foods: [FoodEntry]) -> some View {
         PLCard(title: meal.title, value: "\(PLFormat.int(foods.reduce(0) { $0 + $1.kcal })) kcal") {
+            let photos = foods.compactMap { store.photo(of: $0) }.reduce(into: [URL]()) { if !$0.contains($1) { $0.append($1) } }
+            if !photos.isEmpty {
+                HStack(spacing: 8) { ForEach(photos.prefix(3), id: \.self) { PLMealPhoto(url: $0, height: 110) } }
+            }
             ForEach(foods) { e in
                 PLInset {
                     HStack {
@@ -232,17 +257,98 @@ private struct PLMacroBar: View {
     }
 }
 
+// MARK: - Past meals
+
+/// Everything eaten before, with its photo, ready to log again or to add to.
+private struct PLPastMeals: View {
+    let date: Date
+    @ObservedObject private var store = NutritionStore.shared
+    @State private var sheet: Entry?
+    @State private var query = ""
+
+    private struct Entry: Identifiable {
+        let id = UUID()
+        var meal: LoggedMeal?
+    }
+
+    var body: some View {
+        let all = store.pastMeals
+        let shown = Array(all.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }.prefix(60))
+        PLCard {
+            Text(verbatim: "Forgot to log something?").font(PL.font(17, .bold)).foregroundStyle(PL.ink)
+            Text(verbatim: "Pick its photo or type it, then set when you ate it.").plNote()
+            Button { sheet = Entry() } label: { Text(verbatim: "Add a past meal") }.buttonStyle(.plMint)
+        }
+        if all.isEmpty {
+            Text(verbatim: "Meals you log show up here with their photo, so you can add them again in one tap.").plNote().padding(.horizontal, 2)
+        } else {
+            if all.count > 6 {
+                TextField(text: $query, prompt: Text(verbatim: "Search your meals").foregroundStyle(PL.mute)) { Text(verbatim: "Search your meals") }
+                    .font(PL.font(16)).foregroundStyle(PL.ink).autocorrectionDisabled()
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(PL.card2))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(PL.lineStrong))
+            }
+            LazyVStack(spacing: PL.gap) { ForEach(shown) { row($0) } }
+        }
+        Color.clear.frame(height: 0)
+            .sheet(item: $sheet) { entry in
+                if let meal = entry.meal {
+                    PLMealSheet(mode: .type, date: date, meal: meal)
+                } else {
+                    PLMealSheet(mode: .photo, date: Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date(), past: true)
+                }
+            }
+    }
+
+    private func row(_ meal: LoggedMeal) -> some View {
+        PLCard {
+            if let photo = meal.photo { PLMealPhoto(url: photo, height: 150) }
+            Text(verbatim: meal.name).font(PL.font(15, .bold)).foregroundStyle(PL.ink).lineLimit(2)
+            HStack(spacing: 8) {
+                Text(verbatim: "\(PLFormat.int(meal.kcal)) kcal · \(PLFormat.date(meal.date, "EEE d MMM"))" + (meal.times > 1 ? " · \(meal.times) times" : ""))
+                    .font(PL.font(13)).foregroundStyle(PL.mute)
+                Spacer(minLength: 4)
+                Button { sheet = Entry(meal: meal) } label: { Text(verbatim: "Eat again") }
+                    .buttonStyle(PLButtonStyle(kind: .ghost, full: false, height: 40))
+            }
+        }
+    }
+}
+
+/// A meal's photo, cropped to a strip.
+private struct PLMealPhoto: View {
+    let url: URL
+    let height: CGFloat
+    @State private var image: UIImage?
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PL.card2)
+            .frame(maxWidth: .infinity).frame(height: height)
+            .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .task(id: url) {
+                let path = url.path
+                image = await Task.detached(priority: .utility) { UIImage(contentsOfFile: path)?.preparingForDisplay() }.value
+            }
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: "Meal photo"))
+    }
+}
+
 // MARK: - Meal sheet
 
 /// One meal being logged from a photo, from speech or by typing. Everything happens on the phone: the
-/// photo goes to Apple's built-in image classifier, the foods come from `MealFood`, and the picture is
-/// dropped when the sheet closes.
+/// photo goes to Apple's built-in image classifier, the foods come from `MealFood`, and a small copy of the
+/// picture is kept with the meal.
 struct PLMealSheet: View {
     enum Mode { case photo, voice, type }
     let mode: Mode
-    let date: Date
+    /// Logging something eaten earlier: the camera stays shut and food can be typed without a photo.
+    var past = false
 
     @Environment(\.dismiss) private var dismiss
+    @State private var date: Date
     @StateObject private var voice = CoachVoiceInput()
     @State private var lines: [Line] = []
     @State private var photo: UIImage?
@@ -261,12 +367,27 @@ struct PLMealSheet: View {
         var kcal: Double { food.kcalPer100 * grams / 100 }
     }
 
+    /// - Parameter meal: a past meal to eat again; its foods, amounts and photo come filled in.
+    init(mode: Mode, date: Date, past: Bool = false, meal: LoggedMeal? = nil) {
+        self.mode = mode
+        self.past = past
+        _date = State(initialValue: date)
+        _lines = State(initialValue: meal?.entries.map { Line(food: $0.food, grams: $0.grams) } ?? [])
+        _photo = State(initialValue: meal?.photo.flatMap { UIImage(contentsOfFile: $0.path) })
+    }
+
+    private var title: String {
+        if past { return "Add a past meal" }
+        return mode == .photo ? "Snap meal" : mode == .voice ? "Say it" : "Add food"
+    }
+
     var body: some View {
-        PLSheetPage(title: mode == .photo ? "Snap meal" : mode == .voice ? "Say it" : "Add food") {
+        PLSheetPage(title: title) {
             switch mode {
             case .photo: photoPart
             case .voice: voicePart
-            case .type: EmptyView()
+            case .type:
+                if let photo { picture(photo) }
             }
             if let message { Text(verbatim: message).plSmall() }
             ForEach($lines) { $line in
@@ -290,7 +411,15 @@ struct PLMealSheet: View {
                     }
                 }
             }
-            if mode != .photo || photo != nil { addField }
+            if mode != .photo || photo != nil || past { addField }
+            PLInset {
+                HStack {
+                    Text(verbatim: "Eaten").font(PL.font(15)).foregroundStyle(PL.ink)
+                    Spacer()
+                    DatePicker(selection: $date, in: ...max(Date(), date), displayedComponents: [.date, .hourAndMinute]) { Text(verbatim: "Eaten") }
+                        .labelsHidden().tint(PL.mint)
+                }
+            }
             if !lines.isEmpty { totals }
         }
         .fullScreenCover(isPresented: $camera) { PLCamera { image in if let image { look(at: image) } }.ignoresSafeArea() }
@@ -301,12 +430,14 @@ struct PLMealSheet: View {
                     message = "That photo could not be opened."
                     return
                 }
+                // A picture taken earlier says when the meal was.
+                if let taken = PLFoodVision.dateTaken(data), taken < Date() { date = taken }
                 look(at: image)
             }
         }
         .task {
             // The camera opens by itself, once this sheet has finished sliding in.
-            guard mode == .photo, photo == nil, UIImagePickerController.isSourceTypeAvailable(.camera) else { return }
+            guard mode == .photo, !past, photo == nil, UIImagePickerController.isSourceTypeAvailable(.camera) else { return }
             try? await Task.sleep(nanoseconds: 450_000_000)
             if !Task.isCancelled, photo == nil { camera = true }
         }
@@ -317,11 +448,9 @@ struct PLMealSheet: View {
 
     @ViewBuilder private var photoPart: some View {
         if let photo {
-            Image(uiImage: photo).resizable().scaledToFill().frame(maxWidth: .infinity).frame(height: 190)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .accessibilityLabel(Text(verbatim: "Your meal photo"))
+            picture(photo)
         } else {
-            Text(verbatim: "Your phone looks at the photo and guesses the foods. The photo never leaves it.").plNote()
+            Text(verbatim: "Your phone looks at the photo and guesses the foods. The photo is kept with the meal and never leaves your phone.").plNote()
         }
         if looking { HStack(spacing: 8) { ProgressView().tint(PL.mint); Text(verbatim: "Finding foods…").plSmall() } }
         HStack(spacing: 8) {
@@ -331,6 +460,14 @@ struct PLMealSheet: View {
             }
             PhotosPicker(selection: $picked, matching: .images) { Text(verbatim: "From library") }.buttonStyle(.plGhost)
         }
+    }
+
+    private func picture(_ image: UIImage) -> some View {
+        Color.clear.frame(maxWidth: .infinity).frame(height: 190)
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: "Your meal photo"))
     }
 
     private func look(at image: UIImage) {
@@ -448,9 +585,9 @@ struct PLMealSheet: View {
         }
         .padding(.top, 2)
         Button {
-            for line in lines where line.grams > 0 { NutritionStore.shared.add(line.food, grams: line.grams, at: date) }
+            NutritionStore.shared.add(lines.filter { $0.grams > 0 }.map { ($0.food, $0.grams) }, at: date, photo: photo.flatMap(PLFoodVision.small))
             dismiss()
-        } label: { Text(verbatim: "Add as \(PLMeal(date: date).rawValue)") }
+        } label: { Text(verbatim: "Add as " + (Calendar.current.isDateInToday(date) ? "" : PLFormat.date(date, "EEE d MMM") + " ") + PLMeal(date: date).rawValue) }
             .buttonStyle(.plMint).disabled(!lines.contains { $0.grams > 0 })
     }
 }
@@ -469,6 +606,28 @@ enum PLFoodVision {
         CGRect(x: 0, y: 0, width: 0.6, height: 0.6), CGRect(x: 0.4, y: 0, width: 0.6, height: 0.6),
         CGRect(x: 0, y: 0.4, width: 0.6, height: 0.6), CGRect(x: 0.4, y: 0.4, width: 0.6, height: 0.6),
     ]
+
+    /// When a photo from the library was taken, from its own data.
+    static func dateTaken(_ data: Data) -> Date? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let all = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let exif = all[kCGImagePropertyExifDictionary] as? [CFString: Any],
+              let text = exif[kCGImagePropertyExifDateTimeOriginal] as? String else { return nil }
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        return format.date(from: text)
+    }
+
+    /// The copy kept with a meal: at most 1,000 points on the long side.
+    static func small(_ image: UIImage) -> Data? {
+        let scale = min(1, 1000 / max(image.size.width, image.size.height, 1))
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+            .jpegData(compressionQuality: 0.7)
+    }
 
     static func foods(in image: UIImage) async -> [MealFood] {
         guard let cg = image.cgImage else { return [] }

@@ -158,6 +158,10 @@ struct PLRootView: View {
         guard let i = args.firstIndex(of: "--pl-tab"), i + 1 < args.count,
               let tab = PLTab.allCases.first(where: { $0.title.lowercased() == args[i + 1].lowercased() }) else { return }
         state.go(tab)
+        // `--pl-part <naps|clock|past>` picks a part of the Sleep or Food tab.
+        if args.contains("naps") { state.sleepSection = .naps; state.dayOffset = 1 }
+        if args.contains("clock") { state.sleepSection = .clock }
+        if args.contains("past") { state.foodSection = .past }
         // `--pl-open <plan|alarm|strap|pairing|more>` also opens one of the screens behind the tabs.
         guard let j = args.firstIndex(of: "--pl-open"), j + 1 < args.count else { return }
         switch args[j + 1] {

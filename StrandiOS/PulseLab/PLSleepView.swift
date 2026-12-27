@@ -16,26 +16,41 @@ struct PLSleepView: View {
     var body: some View {
         let metric = state.metric(repo)
         let night = state.nights[state.dayKey]
-        PLPage(overline: "Night before " + PLFormat.date(state.day, "EEE d MMM"), title: "Sleep", refresh: { await repo.refresh() }) {
-            PLStepper(canGoBack: state.canGoBack(repo), canGoForward: state.dayOffset > 0, what: "night") { state.step($0) }
-        } content: {
-            PLCard(title: "Stages", value: stagesValue(night, metric)) {
-                if let night, !night.intervals.isEmpty {
-                    PLStages(night: night)
-                    PLLegend(items: [(PL.warn, "Awake"), (PL.strain, "REM " + time(metric?.remMin)),
-                                     (PL.light, "Light " + time(metric?.lightMin)), (PL.sleep, "Deep " + time(metric?.deepMin))])
-                } else {
-                    Text(verbatim: "No staged sleep for this night.").plSmall()
-                }
+        let section = state.sleepSection
+        PLPage(overline: section == .night ? "Night before " + PLFormat.date(state.day, "EEE d MMM") : section == .naps ? PLFormat.date(state.day, "EEEE, d MMMM") : "Timing",
+               title: "Sleep", refresh: { await repo.refresh() }) {
+            if section != .clock {
+                PLStepper(canGoBack: state.canGoBack(repo), canGoForward: state.dayOffset > 0, what: section == .night ? "night" : "day") { state.step($0) }
             }
-            .id("guide-stages")
-            PLTiles([.init(state.sleepPerformance[state.dayKey].map { "\(Int($0.rounded()))%" } ?? "–", "Performance"),
-                     .init(metric?.efficiencyPct.map { "\(Int($0.rounded()))%" } ?? "–", "Efficiency"),
-                     .init(metric?.disturbances.map { "\($0)" } ?? "–", "Disturbances")])
-            heartCard(night)
-            alarmRow
+        } content: {
+            PLSegment(options: [(.night, "Night"), (.naps, "Naps"), (.clock, "Body clock")], selection: $state.sleepSection)
+            switch section {
+            case .night: nightCards(night, metric)
+            case .naps: PLNapsSection()
+            case .clock: PLBodyClockSection()
+            }
         }
         .task(id: "\(state.dayKey)-\(night?.session.effectiveStartTs ?? 0)") { await loadHeart(night) }
+        // The tour points at the night's stages.
+        .onChange(of: state.guide) { _, step in if step != nil { state.sleepSection = .night } }
+    }
+
+    @ViewBuilder private func nightCards(_ night: Night?, _ metric: DailyMetric?) -> some View {
+        PLCard(title: "Stages", value: stagesValue(night, metric)) {
+            if let night, !night.intervals.isEmpty {
+                PLStages(night: night)
+                PLLegend(items: [(PL.warn, "Awake"), (PL.strain, "REM " + time(metric?.remMin)),
+                                 (PL.light, "Light " + time(metric?.lightMin)), (PL.sleep, "Deep " + time(metric?.deepMin))])
+            } else {
+                Text(verbatim: "No staged sleep for this night.").plSmall()
+            }
+        }
+        .id("guide-stages")
+        PLTiles([.init(state.sleepPerformance[state.dayKey].map { "\(Int($0.rounded()))%" } ?? "–", "Performance"),
+                 .init(metric?.efficiencyPct.map { "\(Int($0.rounded()))%" } ?? "–", "Efficiency"),
+                 .init(metric?.disturbances.map { "\($0)" } ?? "–", "Disturbances")])
+        heartCard(night)
+        alarmRow
     }
 
     private func time(_ minutes: Double?) -> String { minutes.map { PLFormat.hm($0) } ?? "–" }
