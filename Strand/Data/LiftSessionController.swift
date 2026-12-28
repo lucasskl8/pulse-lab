@@ -441,10 +441,14 @@ final class LiftSessionController: ObservableObject {
     /// numbers are typed — or last session's numbers, when the exercise has been done before. It
     /// carries the id its program line will have if finishing adds it. Returns whether it was added.
     @discardableResult
-    func addExercise(_ name: String, primaryMuscle: LiftMuscle?, secondaryMuscles: [LiftMuscle]) -> Bool {
+    func addExercise(_ name: String, primaryMuscle: LiftMuscle?, secondaryMuscles: [LiftMuscle],
+                     restSec: Int? = nil) -> Bool {
+        // Without a plan nothing is planned, not zero: a set done there with no reps typed was still done,
+        // where zero reps would drop it from the saved workout (`LiftMetrics.isPerformed`).
+        let zero = engine?.isDropIn == true ? nil : 0
         let line = LiftPlanItem(exercise: name, primaryMuscle: primaryMuscle,
                                 secondaryMuscles: secondaryMuscles.filter { $0 != primaryMuscle },
-                                targetSets: 1, targetRepsLow: 0, targetWeightKg: 0,
+                                targetSets: 1, restSec: restSec, targetRepsLow: zero, targetWeightKg: zero.map(Double.init),
                                 programItemId: UUID().uuidString, addedInSession: true)
         guard engine?.addExercise(line) == true else { return false }
         persist()

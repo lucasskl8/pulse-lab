@@ -58,5 +58,7 @@ final class DropInWorkoutTests: XCTestCase {
         XCTAssertEqual(c.engine?.unperformedSlots.count, 1)
         XCTAssertTrue(c.unfinishedSlots.isEmpty)
         XCTAssertEqual(c.setsToSave(completingUnfinished: false).map(\.slot), [slot(0, 1)])
+        XCTAssertTrue(LiftSessionController.anyPerformed(c.setsToSave(completingUnfinished: false)),
+                      "a set done counts even with no reps typed")
     }
 }

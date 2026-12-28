@@ -2176,7 +2176,7 @@
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
-      "\\(engine.sets.count) sets done"
+      "\\(engine.sets.count) set\\(engine.sets.count == 1 ? \"\" : \"s\") done"
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",

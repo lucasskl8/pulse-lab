@@ -264,7 +264,7 @@ private struct PLLiftView: View {
                 Text(verbatim: session.engine?.isDropIn == true ? "Exercises" : "Plan").font(PL.font(13.5, .semibold)).foregroundStyle(PL.mute)
                 Spacer()
                 if let engine = session.engine {
-                    Text(verbatim: "\(engine.sets.count) sets done").font(PL.font(12.5, .medium)).foregroundStyle(PL.mute)
+                    Text(verbatim: "\(engine.sets.count) set\(engine.sets.count == 1 ? "" : "s") done").font(PL.font(12.5, .medium)).foregroundStyle(PL.mute)
                 } else if program != nil {
                     Menu {
                         ForEach(programs, id: \.id) { p in Button { programId = p.id } label: { Text(verbatim: p.name) } }
@@ -381,7 +381,8 @@ private struct PLLiftView: View {
         for name in names {
             let own = known.first { $0.name == name }, classic = PLExercise.byName[name]
             guard session.addExercise(name, primaryMuscle: own?.primaryMuscle ?? classic?.primary,
-                                      secondaryMuscles: own?.secondaryMuscles ?? classic?.secondary ?? []),
+                                      secondaryMuscles: own?.secondaryMuscles ?? classic?.secondary ?? [],
+                                      restSec: restSeconds > 0 ? restSeconds : nil),
                   let last = session.engine?.plan.indices.last else { return }
             if session.engine?.isDropIn == true { continue }
             for _ in 0..<2 { session.addSet(toExercise: last) }
