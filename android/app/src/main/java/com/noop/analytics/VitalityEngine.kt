@@ -15,7 +15,9 @@ object VitalityEngine {
 
     private const val lnHazardPerYear = 0.6931471805599453 / 8.0   // ln(2)/8 ≈ 0.0866
     private const val overlapShrink = 0.75
-    const val minBodyAge = 20.0
+    /** Well under the youngest wearer's age (13), so a young adult is never lifted to it and shown as
+     *  older than they are. */
+    const val minBodyAge = 5.0
     const val maxBodyAge = 90.0
     private const val vitalityPerYear = 2.5
     const val minFactors = 3

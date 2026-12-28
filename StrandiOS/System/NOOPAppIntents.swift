@@ -112,7 +112,7 @@ struct SyncStrapIntent: LiveActivityIntent {
 /// the app handles the actual network call using the user's saved key.
 struct AskCoachIntent: AppIntent {
     static var title: LocalizedStringResource = "Ask Coach"
-    static var description = IntentDescription("Ask your NOOP Coach a question about your recovery, sleep, or training.")
+    static var description = IntentDescription("Ask your Pulse Lab Coach a question about your recovery, sleep, or training.")
     static var openAppWhenRun = true
 
     /// The question to ask, populated by Siri from the user's spoken phrase.

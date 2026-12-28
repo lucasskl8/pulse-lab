@@ -441,10 +441,14 @@ final class LiftSessionController: ObservableObject {
     /// numbers are typed — or last session's numbers, when the exercise has been done before. It
     /// carries the id its program line will have if finishing adds it. Returns whether it was added.
     @discardableResult
-    func addExercise(_ name: String, primaryMuscle: LiftMuscle?, secondaryMuscles: [LiftMuscle]) -> Bool {
+    func addExercise(_ name: String, primaryMuscle: LiftMuscle?, secondaryMuscles: [LiftMuscle],
+                     restSec: Int? = nil) -> Bool {
+        // Without a plan nothing is planned, not zero: a set done there with no reps typed was still done,
+        // where zero reps would drop it from the saved workout (`LiftMetrics.isPerformed`).
+        let zero = engine?.isDropIn == true ? nil : 0
         let line = LiftPlanItem(exercise: name, primaryMuscle: primaryMuscle,
                                 secondaryMuscles: secondaryMuscles.filter { $0 != primaryMuscle },
-                                targetSets: 1, targetRepsLow: 0, targetWeightKg: 0,
+                                targetSets: 1, restSec: restSec, targetRepsLow: zero, targetWeightKg: zero.map(Double.init),
                                 programItemId: UUID().uuidString, addedInSession: true)
         guard engine?.addExercise(line) == true else { return false }
         persist()
@@ -473,6 +477,12 @@ final class LiftSessionController: ObservableObject {
     /// From the screen the two are indistinguishable, which is the point: the user asked to be able
     /// to type into whichever row they are looking at, and being mid-set somewhere else is not a
     /// reason to refuse.
+    /// Pulse Lab: set the running rest's length (seconds from its start). Re-arms the rest timers.
+    func setRestLength(_ seconds: Int) {
+        engine?.setRestLength(seconds)
+        persist()
+    }
+
     func updateSet(_ slot: LiftSlot, weightKg: Double?, reps: Int?, rpe: Double?, isWarmup: Bool) {
         if engine?.recordedSet(for: slot) != nil {
             engine?.updateSet(slot, weightKg: weightKg, reps: reps, rpe: rpe, isWarmup: isWarmup)
@@ -508,7 +518,8 @@ final class LiftSessionController: ObservableObject {
 
     /// Sets never started. Finishing asks once whether to complete them with their grey numbers or
     /// discard them; a set that WAS done is never in question (`setsToSave`).
-    var unfinishedSlots: [LiftSlot] { engine?.unperformedSlots ?? [] }
+    /// A drop-in workout has no plan to leave unfinished.
+    var unfinishedSlots: [LiftSlot] { engine.map { $0.isDropIn ? [] : $0.unperformedSlots } ?? [] }
 
     /// One set as the finished session saves it. Timing is nil for a set completed at finish without
     /// ever being started: there is no moment to record, and inventing one would give it a rest and a
@@ -546,7 +557,7 @@ final class LiftSessionController: ObservableObject {
                                rpe: set.rpe ?? planned(set.slot), isWarmup: set.isWarmup,
                                startTs: set.startTs, endTs: set.endTs, restSec: set.restSec)
         }
-        for slot in engine.allSlots where !engine.isCompleted(slot) {
+        for slot in unfinishedSlots {
             let typed = pendingValues[slot]
             let grey = carry(for: slot)
             out.append(FinishedSet(slot: slot,

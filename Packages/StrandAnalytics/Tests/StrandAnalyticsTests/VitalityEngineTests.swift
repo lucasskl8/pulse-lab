@@ -47,6 +47,9 @@ final class VitalityEngineTests: XCTestCase {
             chronoAge: 22, restingHR: 40, vo2max: 70, expectedVO2max: 40,
             sleepHours: 7.5, sleepConsistency: 1.0, rmssd: 90, rmssdNorm: 45, steps: 11000))!
         XCTAssertGreaterThanOrEqual(young.bodyAge, VitalityEngine.minBodyAge)
+        // A healthy 18-year-old reads younger, not lifted to a floor above their own age.
+        let teen = VitalityEngine.compute(.init(chronoAge: 18, restingHR: 50, sleepHours: 7.5, rmssd: 85, rmssdNorm: 47))!
+        XCTAssertEqual(teen.bodyAge, 15.6, accuracy: 0.1)
         XCTAssertLessThanOrEqual(young.vitality, 100)
         XCTAssertGreaterThanOrEqual(young.vitality, 0)
 

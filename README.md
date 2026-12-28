@@ -282,8 +282,8 @@ NOOP is an independent, **experimental** project — capable, but a work in prog
 > **To pair properly:**
 > 1. **Close the official WHOOP app** on your phone (fully quit it, or turn that phone's Bluetooth off) so
 >    it isn't holding the bond.
-> 2. **Put the strap in pairing mode** — on a 5.0/MG, **tap the band repeatedly** (firm taps on the
->    sensor) until the **LEDs flash blue**.
+> 2. **Put the strap in pairing mode** — on a 5.0/MG, **take the band off**, wait until the **green
+>    flashing light goes off**, then **keep tapping the top of the band** until the **light flashes blue**.
 > 3. In NOOP: **Live → choose "WHOOP 5.0 / MG" → Scan & Connect.** Success looks like
 >    *"CLIENT_HELLO acked — link established"* in the strap log (not *"bond refused"*). It can take a
 >    couple of attempts.

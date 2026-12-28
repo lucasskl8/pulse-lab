@@ -2,13 +2,13 @@ import Foundation
 import Combine
 import UserNotifications
 
-/// Pulse Lab smart wake window (iOS).
+/// Pulse Lab smart wake-up (iOS).
 ///
-/// The strap's firmware alarm stays armed at the user's wake time as the guaranteed latest wake-up. When a
-/// wake window is set (15, 30 or 45 minutes), this controller watches the heart rate the strap already
-/// streams in the background during that window, and buzzes the strap early the first time the reading
-/// looks like lighter sleep. If no heart rate arrives (strap off, link down, app force-closed) nothing
-/// happens early and the firmware alarm wakes the user at the set time.
+/// The strap and phone alarms stay set at the wearer's times as the guaranteed latest wake-up. When a
+/// window is chosen, this controller watches the heart rate the strap already streams in the background
+/// before the morning's first alarm, and the first time the reading looks like lighter sleep it brings the
+/// alarms forward: the first one goes off now and the other keeps its distance. If no heart rate arrives
+/// (strap off, link down, app force-closed) nothing happens early.
 ///
 /// The light-sleep decision is `SmartWakeWatcher`, the same heuristic as the Android smart alarm's
 /// `SleepWindowWatcher` (com.noop.alarm). Ideas for the window flow came from OpenStrap Edge; no code is
@@ -17,9 +17,9 @@ import UserNotifications
 final class SmartWakeController {
     static let shared = SmartWakeController()
 
-    /// Minutes before the alarm time that the window opens. 0 turns the feature off.
+    /// Minutes before the first alarm that the window opens. 0 turns the feature off.
     static let windowKey = "pulselab.smartWake.windowMinutes"
-    static let windowChoices = [0, 15, 30, 45]
+    static let windowChoices = [0, 10, 15, 20, 30, 45, 60]
 
     private weak var model: AppModel?
     private var cancellable: AnyCancellable?
@@ -37,14 +37,19 @@ final class SmartWakeController {
     }
 
     private func tick(hr: Int?, now: Date = Date()) {
+        PhoneAlarm.shared.restoreAfterEarlyRing(now: now)
         guard let model, let hr, hr > 0 else { return }
         let window = UserDefaults.standard.integer(forKey: Self.windowKey)
-        guard window > 0, model.behavior.smartAlarmEnabled,
-              let deadline = AppModel.nextSmartAlarmDate(minutes: model.behavior.smartAlarmMinutes,
-                                                         weekdays: model.behavior.smartAlarmWeekdays,
-                                                         overrides: WindDownNudge.perDayWakeOverrides,
-                                                         from: now)
+        let defaults = UserDefaults.standard
+        let phoneOn = PhoneAlarm.isSupported && defaults.bool(forKey: PhoneAlarm.enabledKey)
+        guard window > 0,
+              let morning = AlarmMorning.next(strapMinutes: model.behavior.smartAlarmEnabled ? model.behavior.smartAlarmMinutes : nil,
+                                              phoneMinutes: phoneOn ? PhoneAlarm.minutes : nil,
+                                              weekdays: model.behavior.smartAlarmWeekdays,
+                                              strapOverrides: WindDownNudge.perDayWakeOverrides,
+                                              from: now)
         else { return }
+        let deadline = morning.first
         let opens = deadline.addingTimeInterval(-Double(window) * 60)
         guard now >= opens, now < deadline else { return }
         if windowDeadline != deadline {
@@ -56,24 +61,36 @@ final class SmartWakeController {
             let early = Int(deadline.timeIntervalSince(now) / 60)
             model.live.append(log: AppModel.stamped(
                 "Smart wake: lighter sleep (HR \(hr), trough \(watcher.trough ?? 0)), waking \(early) min early"))
-            wake(model)
+            wake(model, morning: morning, now: now)
         }
     }
 
-    /// Buzz the strap three times, 30 seconds apart, and post a phone notification.
-    private func wake(_ model: AppModel) {
-        model.buzzStrapOnce()
-        for delay in [30.0, 60.0] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak model] in
-                model?.buzzStrapOnce()
-            }
+    /// Brings the morning's alarms forward and says so in a notification, which also carries the snooze.
+    private func wake(_ model: AppModel, morning: AlarmMorning, now: Date) {
+        let early = morning.waking(at: now)
+        if let strap = early.strap {
+            if strap <= now { buzz(model) } else { model.setStrapAlarmOnce(at: strap) }
         }
+        if let phone = early.phone, let usual = morning.phone { PhoneAlarm.shared.ringEarly(at: phone, insteadOf: usual) }
+
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Good morning")
         content.body = String(localized: "You were in lighter sleep, so Pulse Lab woke you inside your wake window.")
-        content.sound = .default
+        // The phone alarm makes its own noise at its own moment.
+        content.sound = early.phone == nil ? .default : nil
+        if early.strap != nil { content.categoryIdentifier = NotificationPresenter.strapAlarmCategoryId }
         let request = UNNotificationRequest(identifier: "pulselab.smartWake", content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request)
+    }
+
+    /// Three buzzes, 30 seconds apart. On a 5.0 a buzz can use up the alarm stored on the strap, so the
+    /// alarm at the usual time is set again afterwards.
+    private func buzz(_ model: AppModel) {
+        model.buzzStrapOnce()
+        for delay in [30.0, 60.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak model] in model?.buzzStrapOnce() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 75) { [weak model] in model?.applySmartAlarm() }
     }
 }
 

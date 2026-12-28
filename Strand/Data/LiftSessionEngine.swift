@@ -244,6 +244,9 @@ struct LiftSessionEngine: Equatable {
     }
 
     var allCompleted: Bool { nextPendingSlot == nil }
+    /// A workout started without a program: every line, if there is any, was added along the way. Its set
+    /// counts are not a plan, so a set never started is not unfinished work.
+    var isDropIn: Bool { plan.allSatisfy(\.addedInSession) }
     var isFinished: Bool { stage == .finished }
     var canUndo: Bool { !history.isEmpty }
 
@@ -343,6 +346,12 @@ struct LiftSessionEngine: Equatable {
                 exerciseIndex: slot.exerciseIndex, setIndex: slot.setIndex,
                 weightKg: nil, reps: nil, rpe: nil, isWarmup: false,
                 startTs: stageStartedAt, endTs: now, restSec: nil))
+            // Without a plan there is always one more set of the same exercise to go on to, so the rest
+            // timer and the strap's double-tap keep working.
+            if isDropIn, slots(forExercise: slot.exerciseIndex).allSatisfy(isCompleted),
+               plan[slot.exerciseIndex].targetSets < LiftSessionEngine.maxSetsPerExercise {
+                plan[slot.exerciseIndex].targetSets += 1
+            }
             let rest = planItem(for: slot)?.restSec ?? LiftPlanItem.defaultRestSec
             stage = .resting(slot, endsAt: now + rest)
             stageStartedAt = now
@@ -440,6 +449,10 @@ struct LiftSessionEngine: Equatable {
     mutating func addExercise(_ item: LiftPlanItem) -> Bool {
         guard stage != .finished, plan.count < LiftSessionEngine.maxExercises else { return false }
         pushHistory()
+        // In a drop-in workout, an exercise added while resting is what comes next.
+        if isDropIn, case .resting(let slot, _) = stage, canRemoveSet(fromExercise: slot.exerciseIndex) {
+            plan[slot.exerciseIndex].targetSets -= 1
+        }
         var line = item
         line.targetSets = 1
         plan.append(line)
@@ -457,6 +470,12 @@ struct LiftSessionEngine: Equatable {
         }
         stage = .finished
         stageStartedAt = now
+    }
+
+    /// Pulse Lab: give the running rest a new length from when it started (the user's chosen rest time).
+    mutating func setRestLength(_ seconds: Int) {
+        guard case .resting(let slot, _) = stage, seconds > 0 else { return }
+        stage = .resting(slot, endsAt: stageStartedAt + seconds)
     }
 
     mutating func undo() {

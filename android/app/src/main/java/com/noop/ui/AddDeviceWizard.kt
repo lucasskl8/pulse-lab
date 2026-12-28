@@ -923,7 +923,9 @@ private fun prepInstructions(type: DeviceType): List<String> = when (type) {
     )
     DeviceType.Whoop5MG -> listOf(
         "WHOOP 5.0 / MG bonds to one device at a time, so unpair it from the official WHOOP app first.",
-        "Put the band into pairing mode, on your wrist and awake.",
+        "Take the band off your wrist.",
+        "Wait until the green flashing light goes off.",
+        "Keep tapping the top of the band until the light flashes blue. That is pairing mode.",
         "NOOP will look for it nearby.",
     )
     DeviceType.HrStrap -> listOf(

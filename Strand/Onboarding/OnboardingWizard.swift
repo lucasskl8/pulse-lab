@@ -567,6 +567,7 @@ private struct ScanStep: View {
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: 360)
+                        PairingModeGuide { startScan() }
                     }
 
                     Button(action: { startScan() }) {

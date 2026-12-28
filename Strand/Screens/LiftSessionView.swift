@@ -108,6 +108,9 @@ struct LiftSessionView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
                     header(engine)
+                    #if os(iOS)
+                    LiftAutoRestCard()   // Pulse Lab: auto set end + rest beeps
+                    #endif
                     ForEach(Array(engine.plan.enumerated()), id: \.offset) { index, item in
                         exerciseCard(engine, index: index, item: item)
                     }
@@ -636,13 +639,15 @@ struct LiftSessionView: View {
 
     private var finishSheet: some View {
         let unfinished = session.unfinishedSlots.count
-        let asksAboutProgram = !setCountChanges.isEmpty || !addedExercises.isEmpty
+        // A workout started without a program has none to update.
+        let asksAboutProgram = session.programId != nil && (!setCountChanges.isEmpty || !addedExercises.isEmpty)
         let answered = (unfinished == 0 || unfinishedChoice != nil)
             && (!asksAboutProgram || programChoice != nil)
         return ScreenScaffold(title: "Finish session",
                               subtitle: "One number for the whole session, so a leg day can be compared with a run.") {
             VStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
-                NoopCard {
+                // The rating is kept with the lifted sets, so there is nothing to rate without any.
+                if engine?.isDropIn != true || engine?.sets.isEmpty == false { NoopCard {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                         Text("How hard was the whole session? (1–10)").strandOverline()
                         TextField("7", text: $sessionRpeText)
@@ -656,7 +661,7 @@ struct LiftSessionView: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                }
+                } }
                 if unfinished > 0 { unfinishedCard(count: unfinished) }
                 if asksAboutProgram { programCard }
 
@@ -828,6 +833,11 @@ struct LiftSessionView: View {
         // still read back as a workout. The finish sheet says so before Save. The program's set counts
         // are a separate thing the user chose explicitly, so those still apply.
         guard LiftSessionController.anyPerformed(finished) else {
+            // A drop-in workout may be time and heart rate only: exercises are optional there, and starting
+            // it was itself the choice to record. A start and stop within a minute is still a mis-tap.
+            if engine.isDropIn, !AppModel.isTooShortToSave(elapsedSeconds: TimeInterval(endTs - engine.startTs)) {
+                await repo.saveManualWorkout(workout(from: engine.startTs, to: endTs))
+            }
             await writeProgram(store: store, plan: engine.plan, sets: finished)
             await finishAndDismiss()
             return
@@ -862,17 +872,20 @@ struct LiftSessionView: View {
         _ = try? await store.upsertLiftSets(rows)
         await writeProgram(store: store, plan: engine.plan, sets: finished)
 
-        // Through the SAME path a manual workout takes, so it inherits overlap dedup, the engine's
-        // HR-derived strain fill and delete/merge. `strain` stays nil deliberately: the engine fills
-        // it from the heart rate the strap MEASURED, never from typed sets and reps.
-        let workout = WorkoutRow(
-            startTs: engine.startTs, endTs: endTs, sport: LiftSessionView.sport,
-            source: "manual", durationS: Double(max(0, endTs - engine.startTs)),
-            energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,
-            distanceM: nil, zonesJSON: nil, notes: session.programName, steps: nil)
-        await repo.saveManualWorkout(workout)
+        await repo.saveManualWorkout(workout(from: engine.startTs, to: endTs))
 
         await finishAndDismiss()
+    }
+
+    /// Through the SAME path a manual workout takes, so it inherits overlap dedup, the engine's
+    /// HR-derived strain fill and delete/merge. `strain` stays nil deliberately: the engine fills
+    /// it from the heart rate the strap MEASURED, never from typed sets and reps.
+    private func workout(from startTs: Int, to endTs: Int) -> WorkoutRow {
+        WorkoutRow(
+            startTs: startTs, endTs: endTs, sport: LiftSessionView.sport,
+            source: "manual", durationS: Double(max(0, endTs - startTs)),
+            energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,
+            distanceM: nil, zonesJSON: nil, notes: session.programName, steps: nil)
     }
 
     /// Close the session down and leave the sheet. Shared by the normal save and the nothing-to-file
