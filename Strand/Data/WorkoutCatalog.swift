@@ -151,6 +151,10 @@ enum WorkoutCatalog {
     /// this is only the manual-start fallback.)
     static let defaultSportName = "Other"
 
+    /// The label a logged sauna is saved under. Not a suggestion in the list above: it isn't exercise, and
+    /// the workout rescore leaves it without calories and strain.
+    static let saunaSport = "Sauna"
+
     /// Case-insensitive lookup of the suggestion matching a (possibly free-typed) label, or nil for
     /// an off-catalogue sport , which is still valid, just not in the suggestion set.
     static func sport(named name: String) -> Sport? {

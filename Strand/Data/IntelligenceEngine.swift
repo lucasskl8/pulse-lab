@@ -3205,7 +3205,8 @@ final class IntelligenceEngine: ObservableObject {
         // A manual row is eligible when it looks under-scored (negligible kcal, #137) OR it's missing
         // strain (the merged-workout case, where kcal is the SUM of inputs so it never looks under-scored
         // yet Effort stays blank forever). `improves` then accepts a strain-only gain for the latter.
-        for row in rows where row.source == "manual"
+        // A sauna is left out: heat raises the heart rate, and both formulas would read that as exercise.
+        for row in rows where row.source == "manual" && row.sport != WorkoutCatalog.saunaSport
             && (ManualWorkoutRescore.looksUnderScored(currentKcal: row.energyKcal) || row.strain == nil) {
             guard let samples = try? await store.hrSamples(deviceId: deviceId, from: row.startTs,
                                                            to: row.endTs, limit: 20_000),

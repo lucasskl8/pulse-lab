@@ -70,6 +70,7 @@ struct PLTrendsView: View {
                 PLBigCard(title: "Sleep perf. avg", value: PLFormat.mean(performance).map { "\(Int($0.rounded()))" } ?? "–", unit: "%", detail: "\(performance.count) nights")
             }
             .fixedSize(horizontal: false, vertical: true)
+            PLBodyAgeTile()
             Button { state.open(.explore) } label: { Text(verbatim: "Explore every metric") }.buttonStyle(.plGhost)
         }
         .onChange(of: metric) { _, _ in selected = nil }
@@ -178,7 +179,7 @@ struct PLTrendsView: View {
             let old = PLFormat.mean(before.compactMap(value))
             return .init(text(now), label, trend: old.map { now >= $0 ? 1 : -1 } ?? 0)
         }
-        let from = Int(start.timeIntervalSince1970), count = state.workouts.filter { $0.startTs >= from && $0.startTs < from + 7 * 86_400 }.count
+        let from = Int(start.timeIntervalSince1970), count = state.workouts.filter { !$0.isSauna && $0.startTs >= from && $0.startTs < from + 7 * 86_400 }.count
         return PLTiles([item("Recovery", \.recovery) { "\(Int($0.rounded()))%" }, item("Sleep", \.totalSleepMin) { PLFormat.hm($0) }, .init("\(count)", "Workouts")])
     }
 

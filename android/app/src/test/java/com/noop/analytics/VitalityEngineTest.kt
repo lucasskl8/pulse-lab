@@ -50,6 +50,10 @@ class VitalityEngineTest {
             sleepHours = 7.5, sleepConsistency = 1.0, rmssd = 90.0, rmssdNorm = 45.0, steps = 11000.0))!!
         assertTrue(young.bodyAge >= VitalityEngine.minBodyAge)
         assertTrue(young.vitality in 0.0..100.0)
+        // A healthy 18-year-old reads younger, not lifted to a floor above their own age.
+        val teen = VitalityEngine.compute(VitalityEngine.Inputs(
+            chronoAge = 18.0, restingHR = 50.0, sleepHours = 7.5, rmssd = 85.0, rmssdNorm = 47.0))!!
+        assertEquals(15.6, teen.bodyAge, 0.1)
 
         val old = VitalityEngine.compute(VitalityEngine.Inputs(
             chronoAge = 85.0, restingHR = 110.0, vo2max = 12.0, expectedVO2max = 35.0,

@@ -39,7 +39,12 @@ struct PLTodayView: View {
             }
             if state.dayOffset == 0 { PLStressCard() }
             ForEach(workouts, id: \.startTs) { PLWorkoutRow(row: $0) }
-            PLBigCard(title: "Breathing", value: metric?.respRateBpm.map { PLFormat.one($0) } ?? "–", unit: "/min")
+            HStack(alignment: .top, spacing: PL.gap) {
+                PLBigCard(title: "Breathing", value: metric?.respRateBpm.map { PLFormat.one($0) } ?? "–", unit: "/min")
+                // A weekly figure, so it belongs to now and not to an earlier day.
+                if state.dayOffset == 0 { PLBodyAgeTile() }
+            }
+            .fixedSize(horizontal: false, vertical: true)
             if state.dayOffset == 0 { PLBPMCard() }
             aiCard.id("guide-ai")
         }
@@ -268,7 +273,10 @@ struct PLWorkoutRow: View {
 
     private var content: some View {
         HStack(spacing: 12) {
-            PLTabIcon(tab: row.isSki ? .ski : .gym).foregroundStyle(PL.strain)
+            Group {
+                if row.isSauna { Image(systemName: "flame").font(.system(size: 18, weight: .medium)).frame(width: 22).accessibilityHidden(true) } else { PLTabIcon(tab: row.isSki ? .ski : .gym) }
+            }
+            .foregroundStyle(PL.strain)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(WorkoutSource.displaySport(row.sport)) · \(row.minutes) min · \(PLFormat.time(row.startTs))")
                     .font(PL.font(15, .bold)).foregroundStyle(PL.ink)

@@ -57,7 +57,7 @@ enum PLRoute: String, Hashable, Identifiable {
 
 /// Sheets the shell presents.
 enum PLSheet: Identifiable, Equatable {
-    case route(PLRoute), workout(WorkoutRow), quickActions, exportAI, coachLink, alarm, about, newPlan, strap
+    case route(PLRoute), workout(WorkoutRow), quickActions, exportAI, coachLink, alarm, about, newPlan, strap, bodyAge
 
     var id: String {
         switch self {
@@ -70,6 +70,7 @@ enum PLSheet: Identifiable, Equatable {
         case .about: return "about"
         case .newPlan: return "plan"
         case .strap: return "strap"
+        case .bodyAge: return "body-age"
         }
     }
 }

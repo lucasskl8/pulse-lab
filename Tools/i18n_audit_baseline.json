@@ -1792,6 +1792,10 @@
     ],
     [
       "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "Focus and silent mode"
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
       "S"
     ],
     [
@@ -1804,6 +1808,10 @@
     ],
     [
       "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "The phone alarm still rings with silent mode, Do Not Disturb, Sleep or any other Focus on."
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
       "The strap buzz can miss a night, so keep the phone on when it matters."
     ],
     [
@@ -1812,7 +1820,35 @@
     ],
     [
       "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "The strap still buzzes too. But Focus can hide and mute Pulse Lab's message on your phone\\(snooze > 0 ? \", which has the strap's Snooze button\" : \"\")\\(phoneOn && PhoneAlarm.isSupported ? \"\" : \". Without the phone alarm, that message is the only sound your phone makes, and silent mode mutes it as well\")."
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
+      "To let it through: iPhone Settings, Focus, pick your Focus, Apps, then allow Pulse Lab."
+    ],
+    [
+      "StrandiOS/PulseLab/PLAlarmSheet.swift",
       "\\(title) time"
+    ],
+    [
+      "StrandiOS/PulseLab/PLBodyAgeView.swift",
+      "It appears after a night with the strap on, once your heart rate and sleep are in."
+    ],
+    [
+      "StrandiOS/PulseLab/PLBodyAgeView.swift",
+      "Open Settings"
+    ],
+    [
+      "StrandiOS/PulseLab/PLBodyAgeView.swift",
+      "What moves it, last 7 days"
+    ],
+    [
+      "StrandiOS/PulseLab/PLBodyAgeView.swift",
+      "Worked out once a week from published studies that link these numbers to long-term health. Give or take 5 years. The studies mostly follow older adults, so it says less about you if you're young. It isn't WHOOP Age and it isn't medical advice."
+    ],
+    [
+      "StrandiOS/PulseLab/PLBodyAgeView.swift",
+      "Your real age comes from your date of birth in Settings. Check it is right, or this number is wrong too."
     ],
     [
       "StrandiOS/PulseLab/PLBodyClockView.swift",
@@ -2052,6 +2088,10 @@
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
+      "Drop-in workout, no plan"
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
       "Edit or change plan"
     ],
     [
@@ -2113,6 +2153,10 @@
     [
       "StrandiOS/PulseLab/PLGymView.swift",
       "Runs on the phone's GPS, so take the phone with you. You can lock the screen."
+    ],
+    [
+      "StrandiOS/PulseLab/PLGymView.swift",
+      "Start a set"
     ],
     [
       "StrandiOS/PulseLab/PLGymView.swift",
@@ -2269,6 +2313,62 @@
     [
       "StrandiOS/PulseLab/PLPlanSheet.swift",
       "Start from a ready-made plan and change it, or pick exercises one by one."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Add a sauna"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Add sauna"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Cancel without saving"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "End sauna"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Heat raises your heart rate without exercise, so a sauna gets no calories or strain of its own. Your day's strain counts your heart rate all day, so it can still go up a little. Each sauna also answers the sauna question in your journal."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Log one you already did"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Sauna after your workout?"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Since \\(PLFormat.time(startedAt))"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Start sauna"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Started"
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Until \\(PLFormat.time(span.upperBound))."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "You can leave your phone outside: the timer keeps going. Drink water, and get out if you feel dizzy or unwell."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Your last workout ended at \\(PLFormat.time(last.endTs)). Time a sauna, or add one you already did."
+    ],
+    [
+      "StrandiOS/PulseLab/PLSaunaView.swift",
+      "Your workout is still running. Finish it first, or the sauna counts as part of it."
     ],
     [
       "StrandiOS/PulseLab/PLSheets.swift",

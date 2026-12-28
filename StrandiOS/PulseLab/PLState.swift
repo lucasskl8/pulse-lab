@@ -38,13 +38,15 @@ final class PLState: ObservableObject {
     @Published var sleepSection = SleepSection.night
     @Published var foodSection = FoodSection.day
 
-    enum GymMode { case lift, run }
+    enum GymMode { case lift, run, sauna }
     enum SleepSection { case night, naps, clock }
     enum FoodSection { case day, past }
 
     @Published private(set) var workouts: [WorkoutRow] = []
     @Published private(set) var sleepPerformance: [String: Double] = [:]
     @Published private(set) var vo2max: Double?
+    /// This week's body age in years, or the last one worked out.
+    @Published private(set) var bodyAge: Double?
     @Published private(set) var nights: [String: Night] = [:]
     /// Sleep outside the main night, by the day it ended on, oldest first.
     @Published private(set) var naps: [String: [CachedSleepSession]] = [:]
@@ -80,6 +82,8 @@ final class PLState: ObservableObject {
         sleepPerformance = Dictionary(await repo.exploreSeries(key: "sleep_performance", source: "my-whoop").map { ($0.day, $0.value) },
                                       uniquingKeysWith: { _, b in b })
         vo2max = await repo.exploreSeries(key: "vo2max_est", source: "my-whoop").last?.value
+
+        bodyAge = await repo.exploreSeries(key: "body_age", source: "my-whoop").last?.value
 
         let sessions = await repo.allSleepSessions()
         let midsleep = await repo.habitualMidsleepSec()

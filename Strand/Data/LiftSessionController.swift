@@ -514,7 +514,8 @@ final class LiftSessionController: ObservableObject {
 
     /// Sets never started. Finishing asks once whether to complete them with their grey numbers or
     /// discard them; a set that WAS done is never in question (`setsToSave`).
-    var unfinishedSlots: [LiftSlot] { engine?.unperformedSlots ?? [] }
+    /// A drop-in workout has no plan to leave unfinished.
+    var unfinishedSlots: [LiftSlot] { engine.map { $0.isDropIn ? [] : $0.unperformedSlots } ?? [] }
 
     /// One set as the finished session saves it. Timing is nil for a set completed at finish without
     /// ever being started: there is no moment to record, and inventing one would give it a rest and a
@@ -552,7 +553,7 @@ final class LiftSessionController: ObservableObject {
                                rpe: set.rpe ?? planned(set.slot), isWarmup: set.isWarmup,
                                startTs: set.startTs, endTs: set.endTs, restSec: set.restSec)
         }
-        for slot in engine.allSlots where !engine.isCompleted(slot) {
+        for slot in unfinishedSlots {
             let typed = pendingValues[slot]
             let grey = carry(for: slot)
             out.append(FinishedSet(slot: slot,

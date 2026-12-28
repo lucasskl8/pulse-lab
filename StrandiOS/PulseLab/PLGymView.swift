@@ -3,15 +3,22 @@ import StrandAnalytics
 import StrandDesign
 import WhoopStore
 
-/// Gym: a lifting session or a paced run.
+/// Gym: a lifting session, with or without a plan, a paced run or a sauna.
 struct PLGymView: View {
     @EnvironmentObject private var state: PLState
     @EnvironmentObject private var repo: Repository
+    @EnvironmentObject private var app: AppModel
+    @EnvironmentObject private var session: LiftSessionController
 
     var body: some View {
         PLPage(overline: "", title: "", refresh: { await repo.refresh() }) {
-            PLSegment(options: [(PLState.GymMode.lift, "Lift"), (.run, "Run")], selection: $state.gymMode)
-            if state.gymMode == .lift { PLLiftView() } else { PLRunView() }
+            PLSegment(options: [(PLState.GymMode.lift, "Lift"), (.run, "Run"), (.sauna, "Sauna")], selection: $state.gymMode)
+            if state.gymMode != .sauna, !session.isActive, app.activeWorkout == nil { PLSaunaAfterWorkout() }
+            switch state.gymMode {
+            case .lift: PLLiftView()
+            case .run: PLRunView()
+            case .sauna: PLSaunaView()
+            }
         }
     }
 }
@@ -96,6 +103,8 @@ private struct PLLiftView: View {
             Text(verbatim: hint).plSmall()
             if session.isActive {
                 Button { session.isPresented = true } label: { Text(verbatim: "Open full log or finish") }.buttonStyle(.plGhost)
+            } else {
+                Button(action: dropIn) { Text(verbatim: "Drop-in workout, no plan") }.buttonStyle(.plGhost)
             }
         }
     }
@@ -107,7 +116,7 @@ private struct PLLiftView: View {
         switch engine.stage {
         case .warmup: return "Warm-up"
         case .working(let slot): return "\(name(slot, engine)), set \(slot.setIndex + 1)"
-        case .resting: return "Resting"
+        case .resting(let slot, _): return engine.isDropIn ? engine.slotAfter(slot).map { "Resting, next \(name($0, engine))" } ?? "Resting" : "Resting"
         case .finished: return "Workout done"
         }
     }
@@ -115,7 +124,7 @@ private struct PLLiftView: View {
     private var action: String {
         guard let engine = session.engine else { return items.isEmpty ? "Make a plan" : "Start workout" }
         switch engine.stage {
-        case .warmup: return "Start first set"
+        case .warmup: return engine.plan.isEmpty ? "Add an exercise" : "Start first set"
         case .working: return "End set"
         case .resting(let slot, _): return engine.slotAfter(slot) == nil ? "Finish workout" : "Skip rest, start next set"
         case .finished: return "Save workout"
@@ -142,6 +151,11 @@ private struct PLLiftView: View {
         if voice.isRecording { return voice.partialTranscript.isEmpty ? "Listening… say “80 kilos, 5 reps”" : "“\(voice.partialTranscript)”" }
         if let message = voice.statusMessage { return message }
         if let heard { return heard }
+        if let engine = session.engine, engine.isDropIn {
+            if engine.plan.isEmpty { return "Time and heart rate count from now. Adding exercises is optional: finish whenever you like." }
+            if case .working = engine.stage { return "Tap when the set is done. A set still running when you finish isn't saved." }
+            if engine.stage != .finished, live.connected { return "You stay on the same exercise until you start another one below." }
+        }
         if session.isActive, !live.connected { return "The strap isn't connected, so sets can't be detected. Tap to end each set." }
         return autoRest ? "Rest starts by itself when your heart rate peaks and drops after a set; one beep. Two beeps when rest is over."
                         : "Auto rest is off: tap to start each rest."
@@ -155,6 +169,7 @@ private struct PLLiftView: View {
         }
         switch engine.stage {
         case .finished: session.isPresented = true
+        case .warmup where engine.plan.isEmpty: adding = true
         case .resting(let slot, _) where engine.slotAfter(slot) == nil: session.isPresented = true
         default: session.advance()
         }
@@ -175,6 +190,22 @@ private struct PLLiftView: View {
         session.start(plan: plan, programId: program.id, programName: program.name)
         // The controls live on this screen; the full log opens only when asked for.
         session.isPresented = false
+    }
+
+    /// Starts right away with an empty sheet; exercises are added as they are done.
+    private func dropIn() {
+        heard = nil
+        editing = nil
+        session.start(plan: [], programId: nil, programName: "Drop-in workout")
+        session.isPresented = false
+    }
+
+    /// Goes to another exercise of a drop-in workout: its next set starts now.
+    private func startSet(of exercise: Int) {
+        guard let engine = session.engine else { return }
+        if engine.slots(forExercise: exercise).allSatisfy(engine.isCompleted) { session.addSet(toExercise: exercise) }
+        guard let next = session.engine.flatMap({ e in e.slots(forExercise: exercise).first { !e.isCompleted($0) } }) else { return }
+        session.start(next)
     }
 
     // MARK: Voice
@@ -230,7 +261,7 @@ private struct PLLiftView: View {
     private var planCard: some View {
         PLCard {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "Plan").font(PL.font(13.5, .semibold)).foregroundStyle(PL.mute)
+                Text(verbatim: session.engine?.isDropIn == true ? "Exercises" : "Plan").font(PL.font(13.5, .semibold)).foregroundStyle(PL.mute)
                 Spacer()
                 if let engine = session.engine {
                     Text(verbatim: "\(engine.sets.count) sets done").font(PL.font(12.5, .medium)).foregroundStyle(PL.mute)
@@ -244,7 +275,9 @@ private struct PLLiftView: View {
                 }
             }
             if let engine = session.engine {
-                ForEach(engine.plan.indices, id: \.self) { planLine($0, engine) }
+                ForEach(engine.plan.indices, id: \.self) { i in
+                    if engine.isDropIn { dropInLine(i, engine) } else { planLine(i, engine) }
+                }
                 if engine.stage != .finished {
                     Button { adding = true } label: { Text(verbatim: "Add an exercise") }.buttonStyle(.plGhost)
                         .disabled(engine.plan.count >= LiftSessionEngine.maxExercises)
@@ -265,6 +298,24 @@ private struct PLLiftView: View {
             line(item.exercise, PLTargets.text(sets: item.targetSets, low: item.targetRepsLow, high: item.targetRepsHigh, kg: item.targetWeightKg), "\(done)/\(item.targetSets)", done > 0)
         }
         .opacity(done >= item.targetSets ? 0.55 : 1)
+    }
+
+    /// An exercise of a drop-in workout: what was lifted last, how many sets, and a way to go to it.
+    private func dropInLine(_ i: Int, _ engine: LiftSessionEngine) -> some View {
+        let done = engine.sets.filter { $0.exerciseIndex == i }
+        let last = done.last.map { session.values(of: $0.slot) }
+        let detail = [last?.reps.flatMap { $0 > 0 ? "\($0) reps" : nil }, last?.weightKg.flatMap { $0 > 0 ? "\($0.formatted()) kg" : nil }].compactMap { $0 }
+        let working: Bool = { if case .working = engine.stage { return true } else { return false } }()
+        let current = engine.currentSlot?.exerciseIndex == i
+        return PLInset(highlighted: current) {
+            VStack(alignment: .leading, spacing: 8) {
+                line(engine.plan[i].exercise, done.isEmpty ? "Not started" : detail.isEmpty ? "No weight or reps yet" : "Last set: " + detail.joined(separator: ", "),
+                     "\(done.count) set\(done.count == 1 ? "" : "s")", !done.isEmpty)
+                if !current, !working, engine.stage != .finished {
+                    Button { startSet(of: i) } label: { Text(verbatim: "Start a set") }.buttonStyle(PLButtonStyle(kind: .ghost, full: false, height: 34))
+                }
+            }
+        }
     }
 
     private func line(_ name: String, _ detail: String, _ count: String, _ started: Bool) -> some View {
@@ -323,7 +374,8 @@ private struct PLLiftView: View {
         }
     }
 
-    /// Adds exercises to the running workout, three sets each. Saving the workout asks whether the plan keeps them.
+    /// Adds exercises to the running workout, three sets each. Saving the workout asks whether the plan keeps
+    /// them. Without a plan an exercise has no set count: each set done makes room for one more.
     private func addToWorkout(_ names: [String]) async {
         if let store = await repo.storeHandle() { known = (try? await store.liftExercises(deviceId: repo.deviceId)) ?? known }
         for name in names {
@@ -331,6 +383,7 @@ private struct PLLiftView: View {
             guard session.addExercise(name, primaryMuscle: own?.primaryMuscle ?? classic?.primary,
                                       secondaryMuscles: own?.secondaryMuscles ?? classic?.secondary ?? []),
                   let last = session.engine?.plan.indices.last else { return }
+            if session.engine?.isDropIn == true { continue }
             for _ in 0..<2 { session.addSet(toExercise: last) }
         }
     }

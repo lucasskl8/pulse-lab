@@ -163,7 +163,7 @@ jobs:
             sleep 20
             xcrun simctl io "$UDID" screenshot "shots/$tab-end.png"
           done
-          for part in "sleep naps" "sleep clock" "food past"; do
+          for part in "sleep naps" "sleep clock" "food past" "gym sauna" "gym dropin"; do
             set -- $part
             xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab "$1" --pl-part "$2" -pulselab.bodyClock.wake "<integer>360</integer>"
             sleep 15
@@ -179,7 +179,7 @@ jobs:
           xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab today --pl-day-one
           sleep 15
           xcrun simctl io "$UDID" screenshot shots/day-one.png
-          for screen in alarm plan strap more; do
+          for screen in alarm plan strap bodyage more; do
             xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" --demo-seed --pl-tab lab --pl-open "$screen" -behavior.smartAlarmEnabled "<true/>" -pulselab.phoneAlarm.enabled "<true/>" -pulselab.phoneAlarm.minutes "<integer>450</integer>" -pulselab.smartWake.windowMinutes "<integer>30</integer>"
             sleep 15
             xcrun simctl io "$UDID" screenshot "shots/open-$screen.png"

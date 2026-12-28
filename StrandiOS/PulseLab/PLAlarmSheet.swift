@@ -23,13 +23,14 @@ struct PLAlarmSheet: View {
             alarm("Strap buzz", "Silent, on your wrist", on: Binding(get: { strapOn }, set: { behavior.smartAlarmEnabled = $0; changed() }),
                   minutes: Binding(get: { behavior.smartAlarmMinutes }, set: { behavior.smartAlarmMinutes = $0; changed() }))
             if PhoneAlarm.isSupported {
-                alarm("Phone alarm", "Rings like the Clock app, even on silent", on: Binding(get: { phoneOn }, set: { phoneOn = $0; changed() }),
+                alarm("Phone alarm", "Rings like the Clock app, even on silent or in Focus", on: Binding(get: { phoneOn }, set: { phoneOn = $0; changed() }),
                       minutes: Binding(get: { phoneMinutes }, set: { phoneMinutes = $0; changed() }))
             }
             if strapOn || phoneOn {
                 days
                 pick("Smart wake-up", smartText, SmartWakeController.windowChoices, $window)
                 pick("Snooze", snoozeText, StrapSnooze.choices, Binding(get: { snooze }, set: { snooze = $0; StrapSnooze.registerButton(); changed() }))
+                focus
                 notes
             }
         }
@@ -115,6 +116,24 @@ struct PLAlarmSheet: View {
                 .accessibilityLabel(Text(verbatim: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][day - 1]))
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
+        }
+    }
+
+    /// The phone alarm is an AlarmKit alarm, which iOS lets through every Focus and silent mode. What Focus
+    /// does hold back is ordinary notifications, and the strap's snooze button and backup are one of those.
+    private var focus: some View {
+        PLInset {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: "Focus and silent mode").font(PL.font(15, .bold)).foregroundStyle(PL.ink)
+                if phoneOn, PhoneAlarm.isSupported {
+                    Text(verbatim: "The phone alarm still rings with silent mode, Do Not Disturb, Sleep or any other Focus on.").plSmall()
+                }
+                if strapOn {
+                    Text(verbatim: "The strap still buzzes too. But Focus can hide and mute Pulse Lab's message on your phone\(snooze > 0 ? ", which has the strap's Snooze button" : "")\(phoneOn && PhoneAlarm.isSupported ? "" : ". Without the phone alarm, that message is the only sound your phone makes, and silent mode mutes it as well").").plSmall()
+                    Text(verbatim: "To let it through: iPhone Settings, Focus, pick your Focus, Apps, then allow Pulse Lab.").plSmall()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
