@@ -2376,6 +2376,10 @@ public final class BLEManager: NSObject, ObservableObject {
                 || (DeviceConfigReadProbe.isReadOnlyOpcode(command.rawValue) && deviceConfigReport != nil)
                 || command == .sendHistoricalData || command == .historicalDataResult
                 || command == .setClock || command == .getClock
+                // GET_HELLO (145) revision 3 over puffin: the read the static CLIENT_HELLO already makes on
+                // every connect at revision 1, asked for the revision that carries the strap's lock state
+                // (`HelloLockState`). Read-only. Only this exact body passes, so no other form can be written.
+                || (command == .getHello && payload == [HelloLockState.revision])
                 // Bounded Raw Data Collector only. These writes remain impossible unless the explicit
                 // user-started capture window is in flight; normal sync never enables this gate.
                 || (rawCaptureInFlight && (command == .startRawData
@@ -5596,8 +5600,13 @@ public final class BLEManager: NSObject, ObservableObject {
     ///
     /// Both writes are ACKNOWLEDGED (.withResponse): a backgrounded shortcut on a busy link can
     /// silently drop an unacknowledged write, which is how #921 logged "Run Haptics" with no
-    /// vibration. On a 5/MG, send() remaps cmd 79 to the maverick 0x13 notify buzz and RUN_ALARM
-    /// carries the REVISION_2 body; both are already on the 5/MG command allowlist.
+    /// vibration.
+    ///
+    /// On a 5/MG, send() remaps cmd 79 to the maverick 0x13 notify buzz, which is hardware-confirmed
+    /// to buzz on its own (#926), and nothing else is sent. RUN_ALARM is NOT a buzz helper there:
+    /// its REVISION_2 form `[2, ID]` runs the alarm stored in that slot and then clears it
+    /// (docs/PROTOCOL_ALARMS.md), so pairing it with a one-shot buzz would fire and remove an armed
+    /// wake alarm in slot 1. This matches the Android twin (`WhoopBleClient.buzzStrapOnce`).
     ///
     /// Alternative waveform form (12-byte):
     ///   [wfe1=47, wfe2=152, 0,0,0,0,0,0, loop u16=0, overall_loop=7, dur=30]
@@ -5607,8 +5616,8 @@ public final class BLEManager: NSObject, ObservableObject {
     func buzzStrapOnce() {
         send(.runHapticsPattern, payload: [2, 3, 0, 0, 0], writeType: .withResponse)  // patternId=2, 3 loops (5/MG: send() remaps to the maverick notify buzz)
         if selectedModel.deviceFamily == .whoop5 {
-            send(.runAlarm, payload: AlarmPayload.runAlarmRev2(), writeType: .withResponse)   // REVISION_2 [0x02, alarmId]
-            log("Buzz: one-shot fired (5/MG maverick buzz + runAlarm rev2, acked)")
+            // No RUN_ALARM on a 5/MG: RUN [2, ID] runs and clears the stored alarm in that slot.
+            log("Buzz: one-shot fired (5/MG maverick buzz, acked)")
             return
         }
         send(.runAlarm, payload: [0x01], writeType: .withResponse)
@@ -6266,6 +6275,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         state.charging = nil          // a stale charging flag must not outlive the link
         state.batteryMv = nil         // #592: a stale pack voltage must not outlive the link
         state.strapFirmware = nil     // a stale firmware version must not outlive the link
+        state.strapLockState = nil
         state.extendedBatteryProbe = nil  // #592: drop a stale probe result on disconnect
         state.bodyLocationProbe = nil     // #690: drop a stale probe result on disconnect
         state.featureFlagProbe = nil      // #761: drop a stale probe result on disconnect
@@ -6998,6 +7008,9 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 // assert the clock was set while the Devices readout said 1970/71. The strap's actual
                 // answer now arrives as the "clock: …" ack line from FrameRouter.
                 log("WHOOP 5/MG: SET_CLOCK + GET_CLOCK sent — awaiting the strap's answer")
+                // The strap's own lock state (`HelloLockState`), asked once per connection. A read: a strap
+                // that does not know revision 3 refuses it or stays silent, and nothing else changes.
+                send(.getHello, payload: [HelloLockState.revision])
                 log("WHOOP 5/MG: scheduling first historical offload (connect)")
                 // Deferred ~1.5s so the puffin notify subscriptions settle before SEND_HISTORICAL_DATA,
                 // mirroring the WHOOP4 kick. requestSync → beginBackfill is itself gated on

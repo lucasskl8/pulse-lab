@@ -652,6 +652,54 @@
       "identity_sha256": "e422e262749e59ad3607c52ede2f29747ab445db8f5c34190928baa4dd66ca2f",
       "platform": "swift",
       "rationale": "Pulse Lab is an iPhone-only fork: the awake stress lens feeds only the Apple Stress screen, Today card and iOS widget and has no Android consumer, so no Kotlin twin is built. The shared DaytimeStress scorer it falls back to is unchanged and stays paired."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-function",
+      "identity": "swift\u0000Packages/WhoopProtocol/Sources/WhoopProtocol/HelloLockState.swift::decode/1#1",
+      "identity_sha256": "2ca60080e3964a553742b1174a630178451f66a3f7cba9d59408ce3f13a5b6e2",
+      "platform": "swift",
+      "rationale": "The Kotlin twin decodes the same two fields inline in Framing.kt (GET_HELLO branch) rather than in a separate type. Whoop5CommandResponseTests.testHelloRevision3LockState and FramingTest.parse_whoop5Hello_lockState pin both sides to the same values."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-file",
+      "identity": "swift\u0000Packages/WhoopProtocol/Sources/WhoopProtocol/HelloLockState.swift",
+      "identity_sha256": "66efad97b1a3a675126efdb09567ce97aa000ed4c533a52bf0388fe813ac690e",
+      "platform": "swift",
+      "rationale": "The Kotlin twin decodes the same two fields inline in Framing.kt (GET_HELLO branch) rather than in a separate type. Whoop5CommandResponseTests.testHelloRevision3LockState and FramingTest.parse_whoop5Hello_lockState pin both sides to the same values."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/WhoopProtocol/Sources/WhoopProtocol/HelloLockState.swift::counterIndex",
+      "identity_sha256": "bb1204315fba185e8433ee115bff17823ed6397511f8d1a79cc06e96e5e2fda7",
+      "platform": "swift",
+      "rationale": "The Kotlin twin decodes the same two fields inline in Framing.kt (GET_HELLO branch) rather than in a separate type. Whoop5CommandResponseTests.testHelloRevision3LockState and FramingTest.parse_whoop5Hello_lockState pin both sides to the same values."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/WhoopProtocol/Sources/WhoopProtocol/HelloLockState.swift::errorIndex",
+      "identity_sha256": "cd752718e2537b9d930c733b9266eb4af9f7e55b5e5ea221c3d541f2bc0e04ba",
+      "platform": "swift",
+      "rationale": "The Kotlin twin decodes the same two fields inline in Framing.kt (GET_HELLO branch) rather than in a separate type. Whoop5CommandResponseTests.testHelloRevision3LockState and FramingTest.parse_whoop5Hello_lockState pin both sides to the same values."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/WhoopProtocol/Sources/WhoopProtocol/HelloLockState.swift::revision",
+      "identity_sha256": "18c2770ebbde2161ea235574534aacd12daf9a47a7bc7b0cc458efec57c2ff7d",
+      "platform": "swift",
+      "rationale": "The Kotlin twin decodes the same two fields inline in Framing.kt (GET_HELLO branch) rather than in a separate type. Whoop5CommandResponseTests.testHelloRevision3LockState and FramingTest.parse_whoop5Hello_lockState pin both sides to the same values."
+    },
+    {
+      "type": "platform_specific",
+      "kind": "add-unpaired-constant",
+      "identity": "swift\u0000Packages/WhoopProtocol/Sources/WhoopProtocol/HelloLockState.swift::revisionIndex",
+      "identity_sha256": "2de89483375cb1d2ea6bb10ac1cc5ab93cd9ce8f3dd14521c580700a03e1f753",
+      "platform": "swift",
+      "rationale": "The Kotlin twin decodes the same two fields inline in Framing.kt (GET_HELLO branch) rather than in a separate type. Whoop5CommandResponseTests.testHelloRevision3LockState and FramingTest.parse_whoop5Hello_lockState pin both sides to the same values."
     }
   ]
 }

@@ -318,7 +318,6 @@ final class DeviceFamilyFramingTests: XCTestCase {
         XCTAssertEqual(body.count, 20)
         XCTAssertEqual(body, Self.hex("040100f15365be0f2f980000000000000000071e"))
         XCTAssertEqual(AlarmPayload.disableRev2(), [0x02, 0xFF])
-        XCTAssertEqual(AlarmPayload.runAlarmRev2(), [0x02, 0x01])
         // #926: overallLoop counts the repeats AFTER the first pulse (hardware-confirmed on a 5/MG by
         // @dwehrmann), so ONE buzz is 0 — and that is byte-for-byte the literal both send() paths shipped
         // for years, which is why the old single buzz was the observed behaviour.
@@ -352,7 +351,7 @@ final class DeviceFamilyFramingTests: XCTestCase {
         XCTAssertEqual(Reassembler(family: .whoop5).feed(alarm), [alarm])
         XCTAssertEqual(puffinCommandFrame(cmd: 69, seq: 1, payload: AlarmPayload.disableRev2()),
                        Self.hex("aa010c000001e74123014502ff000000267ffc4f"))
-        XCTAssertEqual(puffinCommandFrame(cmd: 68, seq: 1, payload: AlarmPayload.runAlarmRev2()),
+        XCTAssertEqual(puffinCommandFrame(cmd: 68, seq: 1, payload: [0x02, 0x01]),
                        Self.hex("aa010c000001e741230144020100000017cd19e2"))
     }
 
@@ -365,7 +364,7 @@ final class DeviceFamilyFramingTests: XCTestCase {
         let buzz = puffinCommandFrame(cmd: 0x13, seq: 1,
                                       payload: [0x01, 47, 152, 0, 0, 0, 0, 0, 0, 0, 0, 0])
         XCTAssertEqual(buzz, Self.hex("aa0114000001e1e1230113012f980000000000000000000098cb83a5"))
-        let runAlarm = puffinCommandFrame(cmd: 68, seq: 2, payload: AlarmPayload.runAlarmRev2())
+        let runAlarm = puffinCommandFrame(cmd: 68, seq: 2, payload: [0x02, 0x01])
         XCTAssertEqual(runAlarm, Self.hex("aa010c000001e74123024402010000008ad7f1d3"))
         XCTAssertTrue(verifyFrame(buzz, family: .whoop5).ok)
         XCTAssertTrue(verifyFrame(runAlarm, family: .whoop5).ok)

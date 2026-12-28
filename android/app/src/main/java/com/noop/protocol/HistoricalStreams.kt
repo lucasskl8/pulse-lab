@@ -563,9 +563,14 @@ private fun decodeWhoop5Historical(frame: ByteArray, limit: Int): Map<String, An
     frame.histU8(37, limit)?.let { out["heart_rate_alt"] = it }
     frame.histU16(38, limit)?.let { out["rr_packed"] = it }
     frame.histU8(40, limit)?.let { out["cardiac_status"] = it }
-    frame.histF32(45, limit)?.let { out["gravity_x"] = it }
-    frame.histF32(49, limit)?.let { out["gravity_y"] = it }
-    frame.histF32(53, limit)?.let { out["gravity_z"] = it }
+    // The triplet only whole and finite, as in Swift `decodeWhoop5Historical`: one broken axis must not
+    // block the record's insert, nor be read downstream as 0 beside the other two.
+    val gx = frame.histF32(45, limit)
+    val gy = frame.histF32(49, limit)
+    val gz = frame.histF32(53, limit)
+    if (gx != null && gy != null && gz != null && gx.isFinite() && gy.isFinite() && gz.isFinite()) {
+        out["gravity_x"] = gx; out["gravity_y"] = gy; out["gravity_z"] = gz
+    }
 
     // Per-second fields beyond HR/gravity, each gated to a physically-real range (cross-validated
     // worn vs off-wrist). Optical/perfusion @69/71 still doesn't decode consistently and is left raw.

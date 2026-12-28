@@ -699,6 +699,20 @@ object Framing {
                     // the evidence instead; see [firmwareGateDiagnostic].
                     parsed["fw_gate"] = firmwareGateDiagnostic(pay, i)
                 }
+                // Lock state of a revision-3 hello (Swift `HelloLockState`): error byte bits 0x80 not
+                // initialised, 0x40 locked, else unlocked; u32 LE counter of entitlement seconds after it.
+                if (pay.size > 105 && (pay[2].toInt() and 0xFF) == 3) {
+                    val error = pay[105].toInt() and 0xFF
+                    parsed["lock_state"] = when {
+                        error and 0x80 != 0 -> "not_initialised"
+                        error and 0x40 != 0 -> "locked"
+                        else -> "unlocked"
+                    }
+                    if (pay.size >= 113) {
+                        parsed["lock_counter_s"] = (pay[109].toLong() and 0xFF) or ((pay[110].toLong() and 0xFF) shl 8) or
+                            ((pay[111].toLong() and 0xFF) shl 16) or ((pay[112].toLong() and 0xFF) shl 24)
+                    }
+                }
             }
         }
     }
