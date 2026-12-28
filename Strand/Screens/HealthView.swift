@@ -1194,7 +1194,7 @@ private struct ReadinessChecklistCard: View {
 // MARK: - Vitality / Body Age
 
 /// What drives the weekly Vitality and Body Age, for every screen that explains them.
-enum VitalityDrivers {
+@MainActor enum VitalityDrivers {
     static func contributions(days: [DailyMetric], age: Int) -> [VitalityEngine.Contribution] {
         let last7 = days.suffix(7)
         let nights = last7.compactMap { $0.totalSleepMin }.map { Double($0) / 60.0 }.filter { $0 > 0 }
